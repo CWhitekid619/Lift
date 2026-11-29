@@ -2512,7 +2512,10 @@ var CH_GOALH=1,CH_GOALN=5,CH_GOALK=1,CH_GOALF=[1.05,1.1,1.15,1.2,1.25,1.3,1.2],C
 // ══ Real Life: Check-in am Morgen, Tickets, Debuffs, Deck-Plätze, Workout, Gewicht ══
 var CH_SLOT0=3,CH_SLOTS=[{n:4,clean:7,stp:0},{n:5,clean:14,stp:14}]; // Platz 4: 7 saubere Tage · Platz 5: 14 saubere Tage + 14 Tage ≥ 7.000 Schritte
 var CH_TKN=7,CH_TKMAX=2; // 7 saubere Tage = 1 Ticket, höchstens 2 auf Vorrat
-var CH_DEB={crash:{e:'🍦',n:'Sugar Crash',d:'×0,75 Mult',k:'x',v:.75},bloat:{e:'🍿',n:'Salt Bloat',d:'Chips ×0,75',k:'c',v:.75},rust:{e:'🦴',n:'Rusty Frame',d:'×0,8 Mult',k:'x',v:.8}};
+var CH_DEB={crash:{e:'🍦',n:'Sugar Crash',d:'×0,75 Mult',k:'x',v:.75,burn:1},bloat:{e:'🍿',n:'Salt Bloat',d:'Chips ×0,75',k:'c',v:.75,burn:1},rust:{e:'🦴',n:'Rusty Frame',d:'×0,8 Mult',k:'x',v:.8}};
+// Cheat-Debuffs (Corey 29.11.: „viel zu overpowered“): sperren keinen Platz mehr, sondern pro Häppchen ist 1 zufälliger Joker aus.
+// Wegtrainieren: CH_DEBB Häppchen pro Debuff-Tag (Workout: 1 Satz = 1). Der Malus wird mit jedem Häppchen kleiner, am Ende ist er weg.
+var CH_DEBB=6;
 var CH_STEPS={lo:{e:'🛋️',n:'Couch Legs',d:'Heute ×0,8 Mult',t:'unter 7.000'},ok:{e:'🚶',n:'Pflicht erfüllt',d:'Kein Bonus, kein Malus',t:'7.000 – 9.999'},hi:{e:'🏃',n:'Walker',d:'Heute +3 Mult und +1 Sanduhr beim ersten Häppchen',t:'10.000 oder mehr'}};
 var CH_FOOD={clean:{e:'🥗',n:'Sauber'},s:{e:'🍦',n:'Süßes'},a:{e:'🍿',n:'Salziges'},sa:{e:'🍦🍿',n:'Beides'}};
 // Ligen (Schwierigkeit). Nächste Liga: CH_LIGAW Bosse in der höchsten freigeschalteten Liga besiegen.
@@ -2591,7 +2594,13 @@ function chSp(k){var n=0;ch.deck.forEach(function(d){CH_CM[d.id].fx.forEach(func
 // Deck-Plätze: Shadow-Karten belegen keinen Platz (max. +3)
 // Grund-Plätze kommen aus dem echten Leben (ch.rl.slots), Debuffs blockieren Plätze
 function chDebAct(){var t=chToday();return (ch.rl.deb||[]).filter(function(b){return b.until>=t;});}
-function chDeckCap(){return Math.max(1,(ch.rl.slots||CH_SLOT0)+Math.min(3,ch.deck.filter(function(d){return d.v==='s';}).length)-chDebAct().length);}
+function chDebSlot(){return chDebAct().filter(function(b){return !CH_DEB[b.k].burn;});}
+function chDebBurn(){var t=chToday();return chDebAct().filter(function(b){if(!CH_DEB[b.k].burn)return false;if(b.n==null){b.n=CH_DEBB;b.b=b.b||0;if(b.until>t)b.until=t;}return b.until>=t;});}
+function chDebF(b){var D=CH_DEB[b.k],q=Math.min(1,(b.b||0)/(b.n||CH_DEBB));return Math.round((D.v+(1-D.v)*q)*100)/100;}
+// Welcher Joker beim nächsten Häppchen aus ist (fest gewürfelt, damit Vorschau und Wertung gleich sind)
+function chDebOff(){if(!chDebBurn().length)return -1;var n=chActDeck().length;if(n<2)return -1;var o=ch.rl.off;if(o==null||o>=n){o=ch.rl.off=Math.floor(Math.random()*n);}return o;}
+function chDebTick(k){var out=[];chDebBurn().forEach(function(b){b.b=(b.b||0)+k;if(b.b>=(b.n||CH_DEBB)){b.until=chAddDays(chToday(),-1);var D=CH_DEB[b.k];out.push(D.e+' '+D.n+' rausgeschwitzt! Der Debuff ist weg.');}});ch.rl.off=null;out.forEach(function(x){chEvs.push({t:'ban',x:x,c:'#3bff8f'});});}
+function chDeckCap(){return Math.max(1,(ch.rl.slots||CH_SLOT0)+Math.min(3,ch.deck.filter(function(d){return d.v==='s';}).length)-chDebSlot().length);}
 function chActDeck(){return ch.deck.slice(0,chDeckCap());}
 function chLg(){return CH_LIGA[ch.liga||0];}
 function chDeckFull(){return ch.deck.length>=chDeckCap();}
@@ -2905,8 +2914,8 @@ function chScore(it,feel,dry){
  function ex(lab,t,v,why){if(t==='c')chips+=v;else if(t==='m')mult+=v;else if(t==='x')mult*=v;else coins+=v;st.push({k:'ex',lab:lab,t:t,v:v,chips:chips,mult:mult,why:why});}
  var SE=chStepEff();if(SE==='hi')ex('🏃 Walker','m',3,'Gestern 10.000 Schritte oder mehr: heute +3 Mult auf jedes Häppchen.');
  chSetBoni().forEach(function(b){chEvalFx({fx:b.fx},null,-1,x).forEach(function(r){ex(b.lab,r.t,r.v,'Dauer-Bonus, weil du dieses Set im Album komplett hast. Wirkt bei jedem Häppchen.');});});
- var AD=chActDeck();AD.forEach(function(d,i){
-  if(bk==='jailer'&&i===0){st.push({k:'card',i:i,lock:1,chips:chips,mult:mult});return;}
+ var AD=chActDeck(),DO=chDebOff();AD.forEach(function(d,i){
+  if((bk==='jailer'&&i===0)||i===DO){st.push({k:'card',i:i,lock:1,deb:i===DO&&!(bk==='jailer'&&i===0),chips:chips,mult:mult});return;}
   chEvalCard(i,x,AD).forEach(function(r){
    if(bk==='golem'&&r.t==='m')r={t:'m',v:r.v/2};
    if(bk==='miser'&&r.t==='$')return;
@@ -2923,7 +2932,7 @@ function chScore(it,feel,dry){
  if(ch.comeback)ex('🪽 Comeback','x',1.5,'Nach einem verpassten Tag bekommst du heute ×1,5 Mult, damit du wieder reinkommst.');
  if(bk==='couch'&&(it.g==='bizeps'||it.g==='trizeps'))ex('🛋️ The Couch Lord','x',.5,'Boss-Tag: '+CH_BOSS.couch.d);
  var rlF=1;if(SE==='lo'){ex('🛋️ Couch Legs','x',.8,'Gestern unter 7.000 Schritte: heute ×0,8 Mult.');rlF*=.8;}
- chDebAct().forEach(function(b){var D=CH_DEB[b.k];rlF*=D.v;var dw='Debuff nach einem Cheat ohne Ticket: '+D.d+', solange er läuft.';if(D.k==='x')ex(D.e+' '+D.n,'x',D.v,dw);else{var nc=Math.round(chips*D.v);st.push({k:'ex',lab:D.e+' '+D.n+': Chips ×0,75',t:'c',v:nc-chips,chips:nc,mult:mult,boss:1,why:dw});chips=nc;}});
+ chDebAct().forEach(function(b){var D=CH_DEB[b.k],f=D.burn?chDebF(b):D.v;if(f>=1)return;rlF*=f;var dw=D.burn?'Debuff nach einem Cheat ohne Ticket. Jedes Häppchen schwitzt ihn ein Stück raus ('+(b.b||0)+'/'+(b.n||CH_DEBB)+'), dann ist er weg. Außerdem ist pro Häppchen 1 zufälliger Joker aus.':'Debuff: '+D.d+', solange er läuft.';if(D.k==='x')ex(D.e+' '+D.n,'x',f,dw);else{var nc=Math.round(chips*f);st.push({k:'ex',lab:D.e+' '+D.n+': Chips ×'+chN(f),t:'c',v:nc-chips,chips:nc,mult:mult,boss:1,why:dw});chips=nc;}});
  if(bk==='sloth'){chips=Math.round(chips/2);st.push({k:'ex',lab:'🦥 The Sloth King: Chips halb',t:'c',v:-chips,chips:chips,mult:mult,boss:1,why:'Boss-Tag: '+CH_BOSS.sloth.d});}
  var crit=null;if(!dry){var cr=Math.random(),cc=chModIs('crit')?.3:.12;if(cr<.03)crit=5;else if(cr<cc)crit=2;if(crit)ex(crit===5?'💥 JACKPOT':'⚡ KRITISCH','x',crit,'Reines Glück: Jedes Häppchen hat '+(chModIs('crit')?'30 % (Glückstag)':'12 %')+' Chance auf KRITISCH ×2, davon 3 % JACKPOT ×5.');}
  var pts=Math.round(chips*mult);
@@ -3148,11 +3157,11 @@ function chStepEff(){var e=ch.rl.eff;return e&&e.d===chToday()?e.k:null;}
 function chMonK(d){return d.slice(0,7);}
 function chDebAdd(k,out){
  var R=ch.rl,t=chToday(),rec=R.cheats.filter(function(c){return c.k===k&&c.d>=chAddDays(t,-7);}).length;
- var dur=k==='rust'?7:rec>=2?3:2,until=chAddDays(t,dur-1),D=CH_DEB[k];
+ var dur=k==='rust'?7:rec>=2?2:1,until=chAddDays(t,dur-1),D=CH_DEB[k];
  var cur=R.deb.filter(function(b){return b.k===k&&b.until>=t;})[0];
- if(cur)cur.until=until>cur.until?until:cur.until;else R.deb.push({k:k,until:until});
+ if(cur){cur.until=until>cur.until?until:cur.until;if(D.burn)cur.n=(cur.n||CH_DEBB)+CH_DEBB*dur;}else R.deb.push(D.burn?{k:k,until:until,b:0,n:CH_DEBB*dur}:{k:k,until:until});
  R.deb=R.deb.filter(function(b){return b.until>=t;});
- out.push({c:'',t:D.e+' '+D.n+' blockiert '+dur+' Tage lang einen Deck-Platz ('+D.d+')'});
+ out.push({c:'',t:D.burn?D.e+' '+D.n+' '+(dur===1?'für heute':dur+' Tage lang')+': '+D.d+' und pro Häppchen 1 zufälliger Joker aus. Mit '+CH_DEBB*dur+' Häppchen schwitzt du ihn raus.':D.e+' '+D.n+' blockiert '+dur+' Tage lang einen Deck-Platz ('+D.d+')'});
 }
 // Einen Tag abrechnen. food: clean|s|a|sa|miss · steps: lo|ok|hi|miss
 function chCiApply(d,food,steps){
@@ -3251,7 +3260,7 @@ function chWoDone(){
  var sel=chWoSel||{},n=0;Object.keys(sel).forEach(function(k){n+=sel[k];});if(!n){toast('Wähle mindestens eine Muskelgruppe');return;}
  chUndoSnap=null;S.s('wt_chundo',null);var t=chToday(),R=ch.rl,first=R.wo.indexOf(t)<0,c0=ch.coins;
  Object.keys(sel).forEach(function(g){for(var i=0;i<sel[g];i++)ch.log.push({t:Date.now(),d:t,ex:'Workout',g:g,r:0,w:0,feel:'passt',pts:0,wo:1});});
- R.wo.push(t);ch.stats.wos=(ch.stats.wos||0)+1;
+ R.wo.push(t);ch.stats.wos=(ch.stats.wos||0)+1;chDebTick(n);
  var r=chWoApply(n,first);chWoSel=null;
  chCloseX();chConfetti(['#00f5ff','#ffc400','#fff'],180);chSnd('leg');vib([60,30,60,30,140]);
  chBanner('🏋️ Workout: '+n+' Sätze → +'+chBig(r.pts)+' Punkte','#00f5ff');
@@ -3311,7 +3320,7 @@ function chDone(feel,ev){
  if(chBossIs('shuffle')&&ch.deck.length>1){var sa=chActDeck().slice(),srest=ch.deck.slice(sa.length);for(var si=sa.length-1;si>0;si--){var sj=Math.floor(Math.random()*(si+1)),tmp=sa[si];sa[si]=sa[sj];sa[sj]=tmp;}ch.deck=sa.concat(srest);}
  var deckSnap=chActDeck().slice();
  var R=chScore(it,feel,false),x=R.x,hn=x.hotN;ch.deck=realDeck;
- ch.nx=[];
+ ch.nx=[];chDebTick(1);
  it.done=true;it.feel=feel;it.r=L.r;it.w=L.w;it.pts=R.pts;
  ch.log.push({t:Date.now(),d:t,ex:it.ex,g:it.g,r:L.r,w:L.w||0,feel:feel,pts:R.pts,pr:R.pr});
  ch.lastEx[it.g]=it.ex;ch.stats.snacks++;
@@ -3405,7 +3414,7 @@ function chScoreShow(it,R,I,deck){
   var h='';steps.forEach(function(s){
    var lab,v,cl='',why=s.why||'';
    if(s.k==='card'){var c=CH_CM[deck[s.i].id];lab=c.e+' '+c.n+(s.vr?' · '+CH_VAR[s.vr].n:'');
-    why=s.lock?'Boss-Tag: '+CH_BOSS.jailer.d:s.vr?'Seltene Variante '+CH_VAR[s.vr].n+': '+CH_VAR[s.vr].d:'Deck-Karte, Platz '+(s.i+1)+': '+chCardFx(c,deck[s.i]);}
+    why=s.lock?(s.deb?'Cheat-Debuff: Bei jedem Häppchen ist 1 zufälliger Joker aus. Diesmal hat es diesen erwischt.':'Boss-Tag: '+CH_BOSS.jailer.d):s.vr?'Seltene Variante '+CH_VAR[s.vr].n+': '+CH_VAR[s.vr].d:'Deck-Karte, Platz '+(s.i+1)+': '+chCardFx(c,deck[s.i]);}
    else lab=s.lab;
    if(s.k==='base'){v=chBig(s.chips)+' × '+chFmtM(s.mult);cl='t-c';}
    else if(s.lock){v='gesperrt';cl='t-d';}
@@ -3486,11 +3495,11 @@ function rChallenge(){
  var shOk=sc.hit&&!chShopOut();h+='<div class="ch-pill'+(shOk?' shop':' lock')+'" onclick="chShop()">'+(shOk?'🛒':'🔒')+' Shop'+(sc.hit&&!shOk?' zu':'')+(shOk&&ch.shopSeen!==t?'<span class="ch-badge">NEU</span>':'')+'</div></div>';
  h+=chBossLigaLine(sc);
  if(chWpAvail())h+='<div class="ch-wpb" onclick="chWonder()">✨ WONDER PICK bereit! <span>Zieh 1 von 5 Karten</span></div>';
- var cap=chDeckCap(),nS=Math.max(cap,ch.deck.length),DB=chDebAct(),lockN=Math.max(0,CH_SLOTS[CH_SLOTS.length-1].n-(ch.rl.slots||CH_SLOT0));
+ var cap=chDeckCap(),nS=Math.max(cap,ch.deck.length),DB=chDebSlot(),DOff=chDebOff(),lockN=Math.max(0,CH_SLOTS[CH_SLOTS.length-1].n-(ch.rl.slots||CH_SLOT0));
  var cols=nS+DB.length+lockN;
  h+='<div class="ch-sec"><h4>DEIN DECK</h4><span onclick="chInfo(\'deck\')" style="cursor:pointer">'+Math.min(cap,ch.deck.length)+'/'+cap+' · ziehen zum Sortieren ⓘ</span></div><div class="ch-deck" id="ch-deck" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">';
  for(var di=0;di<nS;di++){var dd=ch.deck[di];
-  if(dd){var dc2=CH_CM[dd.id],off=di>=cap;h+='<div class="ch-dk r-'+dc2.r+chVarCls(dd.v)+(chBossIs('jailer')&&di===0?' lock':'')+(off?' off':'')+'" data-i="'+di+'">'+(dd.v?'<i class="vfx"></i>':'')+(dd.per?'<i class="dk-b">⌛'+dd.per+'</i>':dd.rent?'<i class="dk-b"><i class="cn"></i></i>':'')+(ch.mast[dd.id]?'<i class="dk-m" style="color:'+CH_LIGA[ch.mast[dd.id]-1].c+'">★</i>':'')+'<div class="e">'+dc2.e+'</div><div class="n">'+(off?'inaktiv':dc2.n)+'</div></div>';}
+  if(dd){var dc2=CH_CM[dd.id],off=di>=cap;h+='<div class="ch-dk r-'+dc2.r+chVarCls(dd.v)+((chBossIs('jailer')&&di===0)||di===DOff?' lock':'')+(off?' off':'')+'" data-i="'+di+'">'+(dd.v?'<i class="vfx"></i>':'')+(dd.per?'<i class="dk-b">⌛'+dd.per+'</i>':dd.rent?'<i class="dk-b"><i class="cn"></i></i>':'')+(ch.mast[dd.id]?'<i class="dk-m" style="color:'+CH_LIGA[ch.mast[dd.id]-1].c+'">★</i>':'')+'<div class="e">'+dc2.e+'</div><div class="n">'+(off?'inaktiv':dc2.n)+'</div></div>';}
   else h+='<div class="ch-dk empty" onclick="chInfo(\'deck\')">+</div>';}
  DB.forEach(function(b){var D=CH_DEB[b.k],dl=Math.round((new Date(b.until+'T12:00:00')-new Date(t+'T12:00:00'))/864e5)+1;h+='<div class="ch-dk deb" onclick="chInfo(\'reallife\')"><i class="dk-b">'+dl+'T</i><div class="e">'+D.e+'</div><div class="n">'+D.n+'</div></div>';});
  for(var li=0;li<lockN;li++)h+='<div class="ch-dk empty lk" onclick="chInfo(\'reallife\')">🔒</div>';
@@ -3502,6 +3511,7 @@ function rChallenge(){
  if(ch.comeback)h+='<div class="ch-mod" style="border-color:#00ff9f">🪽 Comeback ×1,5 Mult</div>';
  var SE=chStepEff();if(SE&&SE!=='ok')h+='<div class="ch-mod" style="border-color:'+(SE==='hi'?'#3bff8f':'#ff3d5a')+'" onclick="chInfo(\'reallife\')">'+CH_STEPS[SE].e+' '+CH_STEPS[SE].n+' <span>'+CH_STEPS[SE].d+'</span></div>';
  DB.forEach(function(b){var D=CH_DEB[b.k];h+='<div class="ch-mod" style="border-color:#ff3d5a" onclick="chInfo(\'reallife\')">'+D.e+' '+D.n+' <span>'+D.d+' · blockiert 1 Platz bis '+b.until.slice(8,10)+'.'+b.until.slice(5,7)+'.</span></div>';});
+ chDebBurn().forEach(function(b){var D=CH_DEB[b.k],f=chDebF(b);h+='<div class="ch-mod" style="border-color:#ff3d5a" onclick="chInfo(\'reallife\')">'+D.e+' '+D.n+' <span>'+(D.k==='c'?'Chips':'Mult')+' ×'+chN(f)+' · 1 Joker pro Häppchen aus · rausschwitzen '+(b.b||0)+'/'+(b.n||CH_DEBB)+'</span></div>';});
  if(!Array.isArray(q.mob)){q.mob=chMobPick();chSave();}
  h+='<div class="ch-mob'+(q.mobDone?' done':'')+'"><div style="font-size:22px">🌀</div><div class="t"><small>MOBILITY · CA. 5 MIN.</small>'+chMobList(q).map(function(m,k){var on=chMT&&chMT.i===k;return '<a href="'+chMobUrl(m.n)+'" target="_blank" rel="noopener">'+m.n+'</a><span>'+(m.s?'<button class="mob-pl'+(on?' on':'')+'" id="mobb-'+k+'" onclick="chMobTimer(event,'+k+')">'+(on?'■':'▶')+'</button>':'')+'<i id="mobt-'+k+'">'+m.t+'</i></span>';}).join('')+'</div><button onclick="chMobDone(event)">'+(q.mobDone?'✓':'+XP')+'</button></div>';
  var hg=ch.hg||0,hl=CH_HG-hg;
@@ -3971,7 +3981,7 @@ function chSetHard(k){ch.set.hard=k;chSave();rEinstellungen();toast('Härte: '+C
 function chSetOpt(k){ch.set[k]=!ch.set[k];if(k==='rack'&&ch.q&&!ch.set.rack){ch.q.items.forEach(function(i){if(!i.done&&CH_PM[i.ex].rack)i.ex=chPickEx(i.g,false,[]);});}chSave();rEinstellungen();}
 function chReset(){if(!confirm('Challenge wirklich komplett zurücksetzen? XP, Karten und Serie sind dann weg.'))return;var s=ch.set;ch=chDef();ch.set=s;ch.resetD=chToday();ch.rl.ci=chAddDays(ch.resetD,-2);ch.intro4=true;chSave();toast('Challenge zurückgesetzt');}
 var CH_INFO={
- neu4:['☀️','REAL LIFE',['<b>Jeden Morgen</b> ein Check-in: Hast du gestern gecheatet (süß/salzig)? Wie viele Schritte?','<b>7 saubere Tage</b> = 1 Ticket 🎟️. Mit Ticket ist ein süßer oder salziger Cheat erlaubt, ohne Malus.','Cheat ohne Ticket: Eine <b>Debuff-Karte</b> blockiert 2 Tage lang einen Deck-Platz, und du verlierst einen Deck-Platz.','Du startest mit <b>3 Deck-Plätzen</b>. Platz 4 und 5 verdienst du dir im echten Leben.','<b>🏋️ Workout</b>: Ein richtiges Training ersetzt den Tagesplan. 3 pro Woche geben einen Bonus. Kein einziges im Monat gibt einen Malus.','<b>Ligen</b>: Besiege 2 Bosse, dann schaltest du die nächste, schwerere Liga frei. Endziel: Alle Karten in der Black League meistern ⭐.']],
+ neu4:['☀️','REAL LIFE',['<b>Jeden Morgen</b> ein Check-in: Hast du gestern gecheatet (süß/salzig)? Wie viele Schritte?','<b>7 saubere Tage</b> = 1 Ticket 🎟️. Mit Ticket ist ein süßer oder salziger Cheat erlaubt, ohne Malus.','Cheat ohne Ticket: <b>Debuff</b> für 1 Tag (2 beim 2. Mal in 7 Tagen): ×0,75 und pro Häppchen ist 1 zufälliger Joker aus. Jedes Häppchen (Workout: jeder Satz) schwitzt ihn ein Stück raus, nach 6 pro Tag ist er weg. Dazu verlierst du einen verdienten Deck-Platz.','Du startest mit <b>3 Deck-Plätzen</b>. Platz 4 und 5 verdienst du dir im echten Leben.','<b>🏋️ Workout</b>: Ein richtiges Training ersetzt den Tagesplan. 3 pro Woche geben einen Bonus. Kein einziges im Monat gibt einen Malus.','<b>Ligen</b>: Besiege 2 Bosse, dann schaltest du die nächste, schwerere Liga frei. Endziel: Alle Karten in der Black League meistern ⭐.']],
  reallife:['🧼','REAL LIFE',['☀️ <b>Jeden Morgen</b> Check-in für gestern: Essen + Schritte. +1 🌠','🎟️ <b>7 saubere Tage</b> = 1 Ticket (🍦 Sweet / 🍿 Salty), max. 2. Cheat mit Ticket = kein Malus.','😬 <b>Cheat ohne Ticket:</b> Ticket-Fortschritt weg, 1 Deck-Platz weg, Debuff für 2 Tage.','🃏 <b>Plätze:</b> Start 3 · Platz 4 = 7 Tage sauber · Platz 5 = 14 Tage sauber + 7k Schritte.','🚶 <b>Unter 7k</b> Schritte ×0,8 Mult · <b>10k+</b> +3 Mult.','🏋️ <b>3 Workouts/Woche</b> = +5 <i class="cn"></i> + Pack.']],
  mastery:['⭐','MASTERY',['Schaffst du das Tagesziel, wird jede Karte in deinem aktiven Deck <b>gemeistert</b>, mit der Farbe deiner Liga. Bosse brauchst du für die nächste Liga.','🥉 Bronze · 🥈 Silver · 🥇 Gold · 🖤 Black','Das Endziel: <b>alle '+CH_C.length+' Karten in der Black League</b> gemeistert. Auch die Mythic-Karten.','Im Album siehst du an jedem Stern, wie weit eine Karte ist.']],
  neu2:['⚔️','NEU: BOSSE & MEHR',['<b>Boss-Tag</b> jeden Sonntag: Ein Boss macht es schwerer. Schaff den Ziel-Score, dann gibt es eine Boss-Kiste und vielleicht eine <b style="color:#ff2d55">Mythic</b>-Karte.','<b>3 Missionen</b> jeden Tag bringen Münzen <i class="cn"></i> oder Pack-Punkte 🌠.','<b>Wonder Pick</b>: Nach dem Ziel-Score werden 5 Karten gemischt. Du ziehst eine.','<b>Pack-Punkte 🌠</b> gibt es für jedes geöffnete Pack und für Missionen. Damit holst du dir im Album eine Wunschkarte.','Seltene <b>Varianten</b>: Foil, Holo, Prism und Shadow machen Karten stärker.','<b>Komplette Sets</b> geben einen Dauer-Bonus und einen Titel.']],
