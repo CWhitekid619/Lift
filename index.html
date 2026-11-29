@@ -2190,6 +2190,8 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .rl-b{flex:1;padding:10px 6px;border-radius:11px;background:#151526;border:1px solid #2e2e4a;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
 .rl-b.wo{border-color:var(--ac)}.rl-b small{color:var(--t2);font-weight:700}.rl-b.off{opacity:.45}.rl-b:active{transform:scale(.96)}
 .ch-dk.off{filter:grayscale(1) brightness(.45)}
+/* Jetziger Wert wachsender/zählender Karten (Corey 29.11.: „die Zahl muss rot sein“) */
+.fx-now{color:#ff3b4f;font-weight:800;text-shadow:0 0 8px rgba(255,59,79,.45)}
 .ch-dk.deb{border:2px solid #ff3d5a;background:repeating-linear-gradient(135deg,#2a0d14 0 6px,#1a0a10 6px 12px);box-shadow:0 0 10px rgba(255,61,90,.45);cursor:pointer}
 .ch-dk.lk{font-size:16px;opacity:.6}
 .dk-b{position:absolute;top:-6px;left:-4px;font-style:normal;font-size:8px;font-weight:900;background:#000;border:1px solid #444;border-radius:6px;padding:1px 3px;z-index:4}
@@ -3733,11 +3735,11 @@ function chFxTxt(fx,d){
   if(e.per){var pt=e.per==='gday'?'pro Häppchen heute für '+chGN(e.pa):CH_PT[e.per];
    s=(e.t==='x'?'×Mult +'+chN(v):chValTxt(e.t,v))+' '+pt;
    // Im Deck (d gesetzt): Wert vorn, ohne „Aktuell“ (Corey 28.11.)
-   if(d&&['streak','coins','deck','album','lvl','frz','gold'].indexOf(e.per)>=0){var n=chPerN(e,gx);s='<b>'+(e.t==='x'?'×'+chN(1+v*n)+' Mult':chValTxt(e.t,v*n))+'</b> ('+s+')';}}
+   if(d&&['streak','coins','deck','album','lvl','frz','gold'].indexOf(e.per)>=0){var n=chPerN(e,gx);s='<b class="fx-now">'+(e.t==='x'?'×'+chN(1+v*n)+' Mult':chValTxt(e.t,v*n))+'</b> ('+s+')';}}
   // Wachsende Karten: im Deck steht der jetzige Wert vorn, sonst was sie tun und womit sie starten
   else if(e.gev){var g=Math.abs(e.gby),amt=e.t==='x'?'×'+chN(g)+' Mult':e.t==='c'?chN(g)+' Chips':e.t==='m'?chN(g)+' Mult':chN(g)+' <i class="cn"></i>';
    var grow=(e.gby<0?'Verliert ':(d?'Wächst um ':'Bekommt ')+(e.t==='x'?'':'+'))+amt+' '+CH_GT[e.gev]+(e.gby<0?', bei 0 ist sie weg':'');
-   if(d)s='<b>'+chValTxt(e.t,v)+'</b>'+(e.c?' ('+chCondTxt(e)+')':'')+'. '+grow+'.';
+   if(d)s='<b class="fx-now">'+chValTxt(e.t,v)+'</b>'+(e.c?' ('+chCondTxt(e)+')':'')+'. '+grow+'.';
    else s=grow+(e.c?' ('+chCondTxt(e)+')':'')+'. Startet mit '+chValTxt(e.t,v)+'.';return s;}
   else s=chValTxt(e.t,v);
   if(e.c)s+=' '+chCondTxt(e);
