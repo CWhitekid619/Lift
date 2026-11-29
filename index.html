@@ -2598,8 +2598,8 @@ function chDebSlot(){return chDebAct().filter(function(b){return !CH_DEB[b.k].bu
 function chDebBurn(){var t=chToday();return chDebAct().filter(function(b){if(!CH_DEB[b.k].burn)return false;if(b.n==null){b.n=CH_DEBB;b.b=b.b||0;if(b.until>t)b.until=t;}return b.until>=t;});}
 function chDebF(b){var D=CH_DEB[b.k],q=Math.min(1,(b.b||0)/(b.n||CH_DEBB));return Math.round((D.v+(1-D.v)*q)*100)/100;}
 // Welcher Joker beim nächsten Häppchen aus ist (fest gewürfelt, damit Vorschau und Wertung gleich sind)
-function chDebOff(){if(!chDebBurn().length)return -1;var n=chActDeck().length;if(n<2)return -1;var o=ch.rl.off;if(o==null||o>=n){o=ch.rl.off=Math.floor(Math.random()*n);}return o;}
-function chDebTick(k){var out=[];chDebBurn().forEach(function(b){b.b=(b.b||0)+k;if(b.b>=(b.n||CH_DEBB)){b.until=chAddDays(chToday(),-1);var D=CH_DEB[b.k];out.push(D.e+' '+D.n+' rausgeschwitzt! Der Debuff ist weg.');}});ch.rl.off=null;out.forEach(function(x){chEvs.push({t:'ban',x:x,c:'#3bff8f'});});}
+function chDebOff(){if(!chDebBurn().length)return -1;var n=chActDeck().length;if(n<2)return -1;var o=ch.rl.off;if(o==null||o>=n){var L=ch.rl.offL;o=Math.floor(Math.random()*(L!=null&&L<n?n-1:n));if(L!=null&&L<n&&o>=L)o++;ch.rl.off=o;}return o;}
+function chDebTick(k){var out=[];chDebBurn().forEach(function(b){b.b=(b.b||0)+k;if(b.b>=(b.n||CH_DEBB)){b.until=chAddDays(chToday(),-1);var D=CH_DEB[b.k];out.push(D.e+' '+D.n+' rausgeschwitzt! Der Debuff ist weg.');}});if(ch.rl.off!=null)ch.rl.offL=ch.rl.off;ch.rl.off=null;out.forEach(function(x){chEvs.push({t:'ban',x:x,c:'#3bff8f'});});}
 function chDeckCap(){return Math.max(1,(ch.rl.slots||CH_SLOT0)+Math.min(3,ch.deck.filter(function(d){return d.v==='s';}).length)-chDebSlot().length);}
 function chActDeck(){return ch.deck.slice(0,chDeckCap());}
 function chLg(){return CH_LIGA[ch.liga||0];}
