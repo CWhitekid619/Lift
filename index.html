@@ -2995,9 +2995,9 @@ function chScore(it,feel,dry){
  var rlF=1;if(SE==='lo'){ex('🛋️ Couch Legs','x',.8,'Gestern unter 7.000 Schritte: heute ×0,8 Mult.');rlF*=.8;}
  chDebAct().forEach(function(b){var D=CH_DEB[b.k],f=D.burn?chDebF(b):D.v;if(f>=1)return;rlF*=f;var dw=D.burn?'Debuff nach einem Cheat ohne Ticket. Jedes Häppchen schwitzt ihn ein Stück raus ('+(b.b||0)+'/'+(b.n||CH_DEBB)+'), dann ist er weg. Außerdem ist pro Häppchen 1 zufälliger Joker aus.':'Debuff: '+D.d+', solange er läuft.';if(D.k==='x')ex(D.e+' '+D.n,'x',f,dw);else{var nc=Math.round(chips*f);st.push({k:'ex',lab:D.e+' '+D.n+': Chips ×'+chN(f),t:'c',v:nc-chips,chips:nc,mult:mult,boss:1,why:dw});chips=nc;}});
  if(bk==='sloth'){chips=Math.round(chips/2);st.push({k:'ex',lab:'🦥 The Sloth King: Chips halb',t:'c',v:-chips,chips:chips,mult:mult,boss:1,why:'Boss-Tag: '+CH_BOSS.sloth.d});}
- var crit=null;if(!dry){var cr=Math.random(),cc=chModIs('crit')?.3:.12;if(cr<.03)crit=5;else if(cr<cc)crit=2;if(crit)ex(crit===5?'💥 JACKPOT':'⚡ KRITISCH','x',crit,'Reines Glück: Jedes Häppchen hat '+(chModIs('crit')?'30 % (Glückstag)':'12 %')+' Chance auf KRITISCH ×2, davon 3 % JACKPOT ×5.');}
+ var crit=null,cr=null;if(!dry){cr=ch.critR!=null?ch.critR:Math.random();ch.critR=null;var cc=chModIs('crit')?.3:.12;if(cr<.03)crit=5;else if(cr<cc)crit=2;if(crit)ex(crit===5?'💥 JACKPOT':'⚡ KRITISCH','x',crit,'Reines Glück: Jedes Häppchen hat '+(chModIs('crit')?'30 % (Glückstag)':'12 %')+' Chance auf KRITISCH ×2, davon 3 % JACKPOT ×5.');}
  var pts=Math.round(chips*mult);
- return {st:st,chips:chips,mult:mult,pts:pts,pr:Math.round(pts/rlF),coins:coins,crit:crit,xp:(p.hv?20:12)+2*Math.floor(Math.log10(Math.max(1,pts))),x:x};
+ return {st:st,chips:chips,mult:mult,pts:pts,pr:Math.round(pts/rlF),coins:coins,crit:crit,cr:cr,xp:(p.hv?20:12)+2*Math.floor(Math.log10(Math.max(1,pts))),x:x};
 }
 function chValTxt(t,v){return t==='c'?'+'+chN(v)+' Chips':t==='m'?'+'+chN(v)+' Mult':t==='x'?'×'+chN(v)+' Mult':'+'+chN(v)+' <i class="cn"></i>';}
 function chGrow(ev,x){
@@ -3389,7 +3389,8 @@ function chDone(feel,ev){
  var le={t:Date.now(),d:t,ex:it.ex,g:it.g,r:L.r,w:L.w||0,feel:feel,pts:R.pts,pr:R.pr};if(rp)le.rep=1;ch.log.push(le);
  if(!rp){ch.lastEx[it.g]=it.ex;ch.stats.snacks++;chProgress(it.ex,feel);}
  if(hn>=3&&hn>(ch.hot||0))chEvs.push({t:'ban',x:'🔥 '+hn+'× am Stück – du läufst heiß!',c:'#ff7a00'});
- ch.hot=hn;ch.lastT=Date.now();
+ // Nach Rückgängig zählt die Hitze ab dem ursprünglichen Zeitpunkt (Corey 30.11.: sonst kalt → Rückgängig → nochmal → wieder glühend)
+ ch.hot=hn;ch.lastT=ch.undoT&&ch.undoT<Date.now()?ch.undoT:Date.now();delete ch.undoT;
  var sc=chScDay();sc.pts+=R.pts;
  var rec=R.pts>(ch.stats.bestPts||0)&&ch.stats.snacks>3;ch.stats.bestPts=Math.max(ch.stats.bestPts||0,R.pts);
  var coins=(chBossIs('miser')?0:1)+R.coins;ch.coins+=coins;
@@ -3407,20 +3408,20 @@ function chDone(feel,ev){
  if(!ch.q.qdone&&dn>=ch.q.n){ch.q.qdone=true;chAddXp(50);ch.coins+=3;ch.pp=(ch.pp||0)+2;chEvs.push({t:'ban',x:'🎉 Tagesplan geschafft! +50 XP +3 <i class="cn"></i> +2 🌠',c:'#00f5ff'});}
  var wk=chMon(t);if(!ch.wkGold[wk]){var c=chWeekCounts();if(CH_G.every(function(g){return c[g.k]>=CH_GOLD;})){ch.wkGold[wk]=true;ch.stats.goldWeeks++;ch.boxes.push('legend');chEvs.push({t:'ban',x:'💎 GANZE WOCHE GOLD! Legendäre Kiste!',c:'#ff3df2'});}}
  chDayRec();chHint('hitze');
+ S.s('wt_chundo',{d:t,ex:it.ex,n:ch.log.length,snap:chUndoSnap,ts:ch.lastT,cr:R.cr});
  chSave();rChallenge();
  chScoreShow(it,R,{coins:coins,hit:hit,rec:rec,sc:sc.pts,goal:hit?chGoalNow():chGoalCur(),od:sc.od||0,boss:hit&&!!chBossK()},deckSnap);
- S.s('wt_chundo',{d:t,ex:it.ex,n:ch.log.length,snap:chUndoSnap});
  chShowUndo();
 }
-// Rückgängig bis zum nächsten Häppchen (Corey 28.11.: aus Versehen „Geschafft“ gedrückt)
-function chUndoOk(){var u=S.g('wt_chundo',null),t=chToday();if(u&&u.snap&&u.d===t&&ch.log.length===u.n)return u;
+// Rückgängig bis zum nächsten Häppchen (Corey 28.11.: aus Versehen „Geschafft“ gedrückt), aber nur solange die Hitze dieses Häppchens läuft (Corey 30.11.: gegen Schummeln)
+function chUndoOk(){var u=S.g('wt_chundo',null),t=chToday();if(u&&u.snap&&u.d===t&&ch.log.length===u.n&&(!u.ts||Date.now()-u.ts<chHotEnd()*1000))return u;
  // Einmalig 28.11.: Häppchen von vor dem Update hat keinen gespeicherten Stand
  var e=ch.log[ch.log.length-1];if(!ch.fixU28&&t==='2026-11-28'&&e&&e.d===t&&!e.wo&&!(u&&u.d===t))return {ex:e.ex,old:1};return null;}
-function chUndoLast(ask){var u=chUndoOk();if(!u){toast('Nichts zum Rückgängigmachen');return;}
+function chUndoLast(ask){var u=chUndoOk();if(!u){toast('Nichts zum Rückgängigmachen');rChallenge();return;}
  if(ask&&!confirm('„'+u.ex+'“ rückgängig machen? Punkte, Münzen und alles, was seitdem passiert ist (z. B. Shop-Kauf), werden zurückgesetzt.'))return;
  if(u.old){var e=ch.log.pop(),it=null;ch.q.items.forEach(function(i){if(i.done&&i.ex===e.ex&&i.pts===e.pts)it=i;});if(it){it.done=false;it.pts=0;}
   var sc=chScDay();sc.pts=Math.max(0,sc.pts-(e.pts||0));ch.stats.snacks=Math.max(0,ch.stats.snacks-1);ch.coins=Math.max(0,ch.coins-1);ch.fixU28=1;chDayRec();}
- else ch=JSON.parse(u.snap);
+ else{ch=JSON.parse(u.snap);if(u.ts)ch.undoT=u.ts;if(u.cr!=null)ch.critR=u.cr;}
  chUndoSnap=null;S.s('wt_chundo',null);var o=document.getElementById('ch-undo');if(o)o.remove();chSave();rChallenge();toast('↩ Rückgängig gemacht');}
 // Sichtbare Auswertung: Karten leuchten nacheinander auf, Zahlen zählen hoch
 function chTone(f,d){if(!ch.set.snd)return;try{chAC=chAC||new(window.AudioContext||window.webkitAudioContext)();if(chAC.state==='suspended')chAC.resume();
