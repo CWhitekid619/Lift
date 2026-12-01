@@ -2794,6 +2794,7 @@ function chHeatHtml(){
  return '<div class="ch-heat '+(HS.hot?'hot':'cold')+'" id="ch-heat" onclick="chInfo(\'hitze\')"><span class="lab" style="color:'+HS.col+'">'+HS.lab+'</span><div class="ch-hb"><div class="ch-hf" style="width:'+HS.w+'%;background:'+HS.bg+'"></div></div><span class="m" style="color:'+(HS.hot?'#ffc400':'var(--t2)')+'">'+HS.m+'</span></div>';
 }
 function chHeatUpd(){
+ var ue=document.querySelector('.ch-undo2');if(ue&&+ue.dataset.exp&&Date.now()>=+ue.dataset.exp)ue.remove();
  var e=document.getElementById('ch-heat');if(!e||document.hidden)return;
  var HS=chHeatSt(),was=e.classList.contains('hot');
  if(was&&!HS.hot)chBanner('🧊 Abgekühlt – Bonus weg','#60a5fa');
@@ -3535,13 +3536,13 @@ function chDone(feel,ev){
  if(!ch.q.qdone&&dn>=ch.q.n){ch.q.qdone=true;chAddXp(50);ch.coins+=3;ch.pp=(ch.pp||0)+2;chEvs.push({t:'ban',x:'🎉 Tagesplan geschafft! +50 XP +3 <i class="cn"></i> +2 🌠',c:'#00f5ff'});}
  var wk=chMon(t);if(!ch.wkGold[wk]){var c=chWeekCounts();if(CH_G.every(function(g){return c[g.k]>=chGoldOf(g.k);})){ch.wkGold[wk]=true;ch.stats.goldWeeks++;ch.boxes.push('legend');chEvs.push({t:'ban',x:'💎 GANZE WOCHE GOLD! Legendäre Kiste!',c:'#ff3df2'});}}
  chDayRec();chHint('hitze');
- S.s('wt_chundo',{d:t,ex:it.ex,n:ch.log.length,snap:chUndoSnap,ts:ch.lastT,cr:R.cr});
+ S.s('wt_chundo',{d:t,ex:it.ex,n:ch.log.length,snap:chUndoSnap,ts:ch.lastT,exp:ch.lastT+chHotEnd()*1000,cr:R.cr});
  chSave();rChallenge();
  chScoreShow(it,R,{coins:coins,hit:hit,rec:rec,sc:sc.pts,goal:hit?chGoalNow():chGoalCur(),od:sc.od||0,boss:hit&&!!chBossK()},deckSnap);
  chShowUndo();
 }
 // Rückgängig bis zum nächsten Häppchen (Corey 28.11.: aus Versehen „Geschafft“ gedrückt), aber nur solange die Hitze dieses Häppchens läuft (Corey 30.11.: gegen Schummeln)
-function chUndoOk(){var u=S.g('wt_chundo',null),t=chToday();if(u&&u.snap&&u.d===t&&ch.log.length===u.n&&(!u.ts||Date.now()-u.ts<chHotEnd()*1000))return u;
+function chUndoOk(){var u=S.g('wt_chundo',null),t=chToday();if(u&&u.snap&&u.d===t&&ch.log.length===u.n){u.exp=u.exp||(u.ts||0)+chHotEnd()*1000;if(Date.now()<u.exp)return u;}
  // Einmalig 28.11.: Häppchen von vor dem Update hat keinen gespeicherten Stand
  var e=ch.log[ch.log.length-1];if(!ch.fixU28&&t==='2026-11-28'&&e&&e.d===t&&!e.wo&&!(u&&u.d===t))return {ex:e.ex,old:1};return null;}
 function chUndoLast(ask){var u=chUndoOk();if(!u){toast('Nichts zum Rückgängigmachen');rChallenge();return;}
@@ -3688,7 +3689,7 @@ function rChallenge(){
  } else {
   h+='<div class="ch-now ch-donecard"><div class="e">🏆</div><h2>TAGESPLAN GESCHAFFT</h2><p>'+(sc.hit?'🎯 ✓':'🎯 noch '+chBig(goal-sc.pts))+'</p><button class="btn bp bf" onclick="chBonus()">⭐ Bonus-Häppchen holen</button>'+(chRepLast()?'<button class="btn bs bf" style="margin-top:8px" onclick="chRepeat()">🔁 „'+chRepLast().ex+'“ nochmal</button>':'')+'</div>';
  }
- var uo=chUndoOk();if(uo)h+='<div class="ch-undo2" onclick="chUndoLast(1)">↩ „'+uo.ex+'“ rückgängig</div>';
+ var uo=chUndoOk();if(uo)h+='<div class="ch-undo2" data-exp="'+(uo.exp||0)+'" onclick="chUndoLast(1)">↩ „'+uo.ex+'“ rückgängig</div>';
  h+='<div class="ch-row"><div class="ch-pill'+(ch.boxes.length?' hot':'')+'" onclick="chOpenBox()">🎁 Kisten'+(ch.boxes.length?'<span class="ch-badge">'+ch.boxes.length+'</span>':'')+'</div>';
  h+='<div class="ch-pill" onclick="chShowCards()">🃏 Album '+chAlbumN()+'/'+CH_C.length+'</div>';
  var shOk=sc.hit&&!chShopOut();h+='<div class="ch-pill'+(shOk?' shop':' lock')+'" onclick="chShop()">'+(shOk?'🛒':'🔒')+' Shop'+(sc.hit&&!shOk?' zu':'')+(shOk&&ch.shopSeen!==t?'<span class="ch-badge">NEU</span>':'')+'</div></div>';
