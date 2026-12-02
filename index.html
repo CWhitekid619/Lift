@@ -3202,7 +3202,7 @@ function chWpL(slot){return 1+slot*20;}
 function chWonder(){
  if(chBX||!chWpAvail()){if(!chBX&&chQ.length)chQ.shift()();return;}
  if(chFirst('wonder','chWonder()'))return;
- if(!ch.wp.cards){ch.wp.cards=[];for(var i=0;i<5;i++){var c=chPickCard(chRollRar(CH_WPODDS,1));ch.wp.cards.push({id:c.id,v:chRollVar()});}chSave();}
+ if(!ch.wp.cards){ch.wp.cards=[];for(var i=0;i<5;i++){var c=chPickCard(chRollRar(CH_WPODDS,1),ch.wp.cards.map(function(w){return w.id;}));ch.wp.cards.push({id:c.id,v:chRollVar()});}chSave();}
  chBX={wp:true,res:{cards:ch.wp.cards.map(function(o){return {id:o.id,v:o.v,isNew:!ch.cards[o.id]};})},picked:null,ready:false,chosen:null};
  var x=document.getElementById('chx');x.className='chx';x.style.justifyContent='';
  var h='<div class="chx-rays" style="--c:#3bff8f"></div><div class="chx-name" style="color:#3bff8f">✨ WONDER PICK</div><div class="wp" id="wp">';
@@ -3780,7 +3780,9 @@ function chConfetti(cols,n){
 
 // ══════════ Kisten ══════════
 function chRollRar(odds,np){if(!np&&ch.pity>=CH_PITY)return'l';var r=Math.random(),a=0,k=['c','r','e','l'];for(var i=0;i<4;i++){a+=odds[i];if(r<a)return k[i];}return'c';}
-function chPickCard(rar){var l=CH_C.filter(function(c){return c.r===rar&&c.r!=='m';});return chRnd(l);}
+// ex: schon gezogene IDs → keine Doppelten im selben Pack (Fallback, falls Seltenheit erschöpft)
+function chPickCard(rar,ex){var l=CH_C.filter(function(c){return c.r===rar&&c.r!=='m';});
+ if(ex){var f=l.filter(function(c){return ex.indexOf(c.id)<0;});if(f.length)l=f;}return chRnd(l);}
 function chRollMod(){
  var c=chWeekCounts();var g=CH_G.slice().sort(function(a,b){return c[a.k]-c[b.k]+Math.random()*2-1;})[0];
  var m=chRnd([{id:'xp15',x:'⚡ Power-Tag: ×1,5 Mult auf alles'},{id:'crit',x:'🎯 Glückstag: 30 % Chance auf kritische Treffer'},{id:'box',x:'⏳ Sanduhr-Regen: jedes Häppchen füllt 2 Sanduhren'},
@@ -3792,12 +3794,12 @@ function chOpenBox(){
  if(chBX)return;
  if(chFirst('kisten','chOpenBox()'))return;
  var tier=ch.boxes.shift(),B=CH_BOX[tier],res={cards:[],ex:[]};
- for(var i=0;i<B.cards;i++){var rar=chRollRar(B.odds);var c=chPickCard(rar);
+ for(var i=0;i<B.cards;i++){var rar=chRollRar(B.odds);var c=chPickCard(rar,res.cards.map(function(rc){return rc.id;}));
   if(B.my&&i===0&&ch.lastBoss&&Math.random()<B.my){c=CH_CM[CH_BOSS[ch.lastBoss].card];rar='m';}
   var v=chRollVar(B.vb),g=chGain(c.id,v);
   var dx=0;if(!g.isNew&&!g.newVar){dx=CH_DUPC[rar];ch.coins+=dx;}
   if(rar==='l')ch.pity=0;else if(rar!=='m')ch.pity++;res.cards.push({id:c.id,isNew:g.isNew,newVar:g.newVar,dx:dx,v:v});}
- ch.pp=(ch.pp||0)+1;res.ex.push('🌠 +1 Pack-Punkt (für Wunschkarten im Album)');
+ ch.pp=(ch.pp||0)+1; // Pack-Punkt still gutschreiben, keine Zeile im Pack
  if(Math.random()<B.fz&&ch.freezes<5){ch.freezes++;res.ex.push('❄️ Joker +1');}
  if(Math.random()<B.xh){var x=chRnd([25,40,60,80,150]);chAddXp(x);res.ex.push('⭐ +'+x+' XP');}
  if(Math.random()<B.bo){ch.boost=Math.max(ch.boost,Date.now())+3600000;res.ex.push('⚡ XP-Boost ×2 für 60 Min.');}
