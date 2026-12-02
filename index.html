@@ -4062,7 +4062,7 @@ function chShop(inner){
  var I=CH_ITEMS[S2.item.k];
  h+='<div class="ch-sec" style="margin-top:14px"><h4>EINWEG</h4></div><div class="shp'+(S2.item.sold?' sold':'')+'"><div class="shp-e">'+I.e+'</div><div class="shp-t"><b>'+I.n+'</b><span>'+I.d+'</span></div><button'+(S2.item.sold||ch.coins<chDisc(I.p)?' class="off"':'')+' onclick="chBuy(\'i\',0)">'+(S2.item.sold?'✓':chDisc(I.p)+' <i class="cn"></i>')+'</button></div>';
  if(S2.vo){var V=CH_VO[S2.vo.k];h+='<div class="ch-sec" style="margin-top:14px"><h4>GUTSCHEIN</h4></div><div class="shp'+(S2.vo.sold?' sold':'')+'"><div class="shp-e">'+V.e+'</div><div class="shp-t"><b>'+V.n+'</b><span>'+V.d+'</span></div><button'+(S2.vo.sold||ch.coins<V.p?' class="off"':'')+' onclick="chBuyVo()">'+(S2.vo.sold?'✓':V.p+' <i class="cn"></i>')+'</button></div>';}
- h+='<button class="btn bs bf" style="margin-top:16px" onclick="chReroll()">🎲 '+chRrC(S2.rr)+' <i class="cn"></i></button>';
+ h+='<button class="btn bs bf" style="margin-top:16px" onclick="chReroll()">🎲 '+(chRrC(S2.rr,1)>chRrC(S2.rr)?'<s style="opacity:.5">'+chRrC(S2.rr,1)+'</s> ':'')+chRrC(S2.rr)+' <i class="cn"></i></button>';
  h+='<button class="btn bp bf" style="margin-top:10px" onclick="chShopLeave(this)">🚪 Shop verlassen</button>';
  h+='<div class="chx-info" style="margin-top:10px;text-align:center">Rausgehen = Ware weg</div>';
  x.innerHTML=h+'</div>';
@@ -4124,7 +4124,8 @@ function chShopNo(){if(ch.shop)ch.shop.swap=null;chShop(1);}
 function chShopSwap(j){var S2=ch.shop;if(!S2||S2.swap==null)return;var o=S2.cards[S2.swap],d=ch.deck[j];if(!o||o.sold||!d)return;var pr=chShopPr(o);
  if(ch.coins+chSellV(d)<pr){toast('Zu wenig Münzen, auch mit dem Verkauf');chSnd('bad');return;}
  chSwapIn(j,chInst(o.id,o.v));ch.coins-=pr;o.sold=true;S2.swap=null;chShSel=null;chMsTick('shop');chGain(o.id,o.v||'');chSave();chSnd('box');vib([30,30,60]);chShop(1);}
-function chRrC(rr){var f=chVoOwn('rr2')?.5:chVoOwn('rr1')?.75:1;return Math.max(1,Math.round((3+rr*(rr+3)/2)*f));}
+// Abrunden, sonst schluckt das Runden den Gutschein bei kleinen Preisen (3 → 1,5 → 2 = wie Deal)
+function chRrC(rr,raw){var f=raw?1:chVoOwn('rr2')?.5:chVoOwn('rr1')?.75:1;return Math.max(1,Math.floor((3+rr*(rr+3)/2)*f));}
 function chReroll(){var S2=ch.shop,c=chRrC(S2.rr);if(ch.coins<c){toast('Zu wenig Münzen');chSnd('bad');return;}ch.coins-=c;S2.rr++;S2.swap=null;S2.cards=chShopCards();chSave();chSnd('flip');vib(20);chShop(1);}
 // ══ Planet- und Coach-Karten ══
 function chPlLv(g){return 1+((ch.lv||{})[g]||0);}
