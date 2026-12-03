@@ -3359,7 +3359,7 @@ function chWpTap(i){
    // Effekt sichtbar, damit man vor dem Tauschen weiß, was die Karte kann (Corey 29.11.)
    hh+='<div class="wp-fx"><small>WAS SIE KANN</small>'+chCardFx(c,null)+(rc.v?' <b>'+CH_VAR[rc.v].n+': '+CH_VAR[rc.v].d+'</b>':'')+'</div>';
    hh+='<div id="chx-pick" style="width:100%;display:flex;flex-direction:column;align-items:center">'+chPickHtml()+'</div>';
-   hh+='<div class="chx-btns"><button class="btn bs bf" onclick="chCloseX()">Weiter</button></div>';a.innerHTML=hh;},1500);};
+   hh+='<div class="chx-btns"><button class="btn bs bf" onclick="chCloseX()">Weiter</button></div>';a.innerHTML=hh;chBtnGate();},1500);};
  if(c.r==='l'||c.r==='e'){el.querySelector('.chc-back').style.animation='chShake2 .6s';setTimeout(go,550);}else go();
 }
 // Wunschkarte mit Pack-Punkten
@@ -3370,7 +3370,7 @@ function chClaimWish(id){
  chSnd('leg');vib([60,30,60,30,140]);chConfetti([CH_RC[c.r],'#fff','#3bff8f'],150);chWishPick(id);
 }
 function chWishPick(id){var c=CH_CM[id];chBX={wp:true,res:{cards:[{id:id,v:''}]}};var x=document.getElementById('chx');x.className='chx';x.style.justifyContent='';
- x.innerHTML='<div class="chx-rays" style="--c:'+CH_RC[c.r]+'"></div><div class="chx-name" style="color:#3bff8f">🌠 WUNSCHKARTE</div>'+chBigCard(c,null,false,'')+'<div id="chx-pick" style="width:100%;display:flex;flex-direction:column;align-items:center">'+chPickHtml()+'</div><div class="chx-btns"><button class="btn bs bf" onclick="chCloseX()">Weiter</button></div>';}
+ x.innerHTML='<div class="chx-rays" style="--c:'+CH_RC[c.r]+'"></div><div class="chx-name" style="color:#3bff8f">🌠 WUNSCHKARTE</div>'+chBigCard(c,null,false,'')+'<div id="chx-pick" style="width:100%;display:flex;flex-direction:column;align-items:center">'+chPickHtml()+'</div><div class="chx-btns"><button class="btn bs bf" onclick="chCloseX()">Weiter</button></div>';chBtnGate();}
 function chOpenWish(){if(chBusy()||!ch.wish)return;chCardDetail(ch.wish);}
 function chWishHtml(){
  if(!ch.wish||!CH_CM[ch.wish])return '';var c=CH_CM[ch.wish],pr=CH_WISH[c.r],ok=ch.pp>=pr;
@@ -4004,7 +4004,7 @@ function chBoxAfter(){
  h+='<div id="chx-pick" style="width:100%;display:flex;flex-direction:column;align-items:center">'+chPickHtml()+'</div>';
  if(chBX.res.ex.length){h+='<div class="chx-ex">';chBX.res.ex.forEach(function(e,i){h+='<div style="animation-delay:'+(i*.15)+'s">'+e+'</div>';});h+='</div>';}
  h+='<div class="chx-btns">'+(ch.boxes.length?'<button class="btn bp bf" onclick="chNextBox()">🎁 Nächste Kiste öffnen ('+ch.boxes.length+')</button>':'')+(chBX.shop?'<button class="btn bp bf" onclick="chBX=null;chShop(1)">🛒 Zurück zum Shop</button>':'<button class="btn bs bf" onclick="chCloseX()">Weiter</button>')+'</div>';
- a.innerHTML=h;chPickMark();
+ a.innerHTML=h;chPickMark();chBtnGate();
 }
 function chInDeck(id){return ch.deck.some(function(d){return d.id===id;});}
 // Kein Vorrat (wie Balatro): Was nicht in der Gym Bag liegt, ist weg. Das Album zeigt nur, was man entdeckt hat. ch.sold zählt verkaufte/verbrauchte Karten.
@@ -4039,8 +4039,10 @@ function chPickHtml(){
  return ok+'<div class="chx-pick big"><b>👆 '+(left>1?left+' Karten wählen':'Karte wählen')+'</b></div>';
 }
 function chPickMark(){if(!chBX||chBX.wp)return;var P=chBX.picks||[],idx=chPickIdx(),left=chPickLeft();chBX.res.cards.forEach(function(rc,i){var e=document.getElementById('chc'+i);if(!e)return;e.classList.toggle('can',left>0&&idx.indexOf(i)>=0);e.classList.toggle('picked',P.indexOf(i)>=0);e.classList.toggle('sel',chBX.swap===i);});var X=document.getElementById('chx');if(X)X.classList.toggle('pk-has',chBX.swap!=null);}
-function chPickRe(){var e=document.getElementById('chx-pick');if(e)e.innerHTML=chPickHtml();chPickMark();}
-function chPickDeck(i){if(!chBX||chPickLeft()<=0||chPickIdx().indexOf(i)<0)return;var rc=chBX.res.cards[i];
+function chPickRe(){var e=document.getElementById('chx-pick');if(e)e.innerHTML=chPickHtml();chPickMark();chBtnGate();}
+// Weiter-Knöpfe erst zeigen, wenn eine Karte angetippt wurde oder keine passt (Corey 03.12.: nie aus Versehen weiter)
+function chBtnGate(){var b=document.querySelector('#chx .chx-btns');if(!b||!chBX)return;b.style.display=!chBX.touched&&chPickLeft()>0&&chPickIdx().length?'none':'';}
+function chPickDeck(i){if(!chBX||chPickLeft()<=0||chPickIdx().indexOf(i)<0)return;chBX.touched=true;var rc=chBX.res.cards[i];
  if(!chFits(rc.v,rc.id)){chBX.swap=i;chSnd('flip');vib(15);chPickRe();return;}
  ch.deck.push(chInst(rc.id,rc.v));chPicked(i);}
 function chPickNo(){if(!chBX)return;chBX.swap=null;chBX.dsel=null;chPickRe();}
