@@ -1946,7 +1946,6 @@ body.lean .tab[data-s="fortschritt"]{order:1}body.lean .tab-ch{order:2}body.lean
 .dk-swx{margin-top:8px;background:none;border:0;color:var(--t2);font-size:12px;text-decoration:underline;cursor:pointer}
 .chx-pick.big b{display:block;color:#fff;font-size:14px;margin-bottom:3px}.chx-pick.big span{font-size:11px}
 .chc.can .chc-front{animation:chCan 1.2s ease-in-out infinite}.chc.picked .chc-front{box-shadow:0 0 0 3px #3bff8f,0 0 30px #3bff8f}
-.ch-offer.picked::after{content:'VORGEMERKT';position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#3bff8f;color:#001;font-size:9px;font-weight:900;padding:2px 8px;border-radius:8px;z-index:3;white-space:nowrap}
  .ch-pick-panel{width:100%;display:flex;flex-direction:column;align-items:center;z-index:1}
  .chx>.ch-deckbox,.ch-pick-panel .ch-deckbox{width:min(100%,520px);box-sizing:border-box;flex-shrink:0;z-index:1}
  .ch-pick-panel .ch-deckbox{margin:10px 0 0}
@@ -1960,12 +1959,14 @@ body.lean .tab[data-s="fortschritt"]{order:1}body.lean .tab-ch{order:2}body.lean
  .ch-offer.sel .chc-front{animation:none!important;box-shadow:0 0 0 3px #ffc400,0 0 22px #ffc400!important}
  .ch-pick-panel>.chx-pick:last-child,.ch-pick-panel>.bag-sort-hint{margin-top:8px}
  .ch-wp-offer{position:relative;z-index:2;flex-shrink:0}
- .ch-wp-offer .chc.big{width:148px;height:188px;margin-bottom:0}
- .ch-wp-offer .chc-f{padding:8px 5px}
- .ch-wp-offer .chc-rar,.ch-wp-offer .chc-eff{font-size:10px}
- .ch-wp-offer .chc-em{font-size:42px;margin:6px 0}
- .ch-wp-offer .chc-nm{font-size:14px}
- .ch-wp-offer .chc-fl{display:none}
+ .ch-wp-offer .chc.big{width:160px;height:auto;margin-bottom:0}
+ .ch-wp-offer .chc.big .chc-in{height:auto}
+ .ch-wp-offer .chc.big .chc-front{position:relative;min-height:188px;box-sizing:border-box;overflow-wrap:anywhere}
+ .ch-wp-offer .chc.big .chc-f{padding:8px 5px}
+ .ch-wp-offer .chc.big .chc-rar,.ch-wp-offer .chc.big .chc-eff{font-size:10px}
+ .ch-wp-offer .chc.big .chc-em{font-size:42px;margin:6px 0}
+ .ch-wp-offer .chc.big .chc-nm{font-size:14px}
+ .ch-wp-offer .chc.big .chc-fl{display:none}
  .ch-wp-offer.sel .chc-front{box-shadow:0 0 0 3px #ffc400,0 0 22px #ffc400!important}
  .ch-deckbox .ch-cons{margin:8px 0 0}
 .chc{position:relative}
@@ -3382,13 +3383,8 @@ function chWpShowReward(reward){
  x.innerHTML='<div class="chx-rays" style="--c:'+CH_RC[c.r]+'"></div><div class="chx-name" style="color:#3bff8f">✨ WONDER PICK</div>'+
   '<div id="ch-bag-offer" class="ch-wp-offer">'+chBigCard(c,null,false,reward.v)+'</div>'+
   (reward.dx?'<div class="chx-ex"><div>+'+reward.dx+' <i class="cn"></i></div></div>':'')+
-  '<div id="chx-pick" class="ch-pick-panel"></div><div class="chx-btns"><button id="ch-wp-next" class="btn bs bf" onclick="chCloseX()">Weiter</button><button id="ch-wp-skip" class="btn bs bf" onclick="chWpSkip(this)">Joker auslassen</button></div>';
+  '<div id="chx-pick" class="ch-pick-panel"></div><div class="chx-btns"><button id="ch-wp-next" class="btn bs bf" onclick="chCloseX()">Weiter</button></div>';
  chPickRe();chPickBindOffers();
-}
-function chWpSkip(button){
- if(!chBX||chBX.reward!==ch.wpReward||chBX.picks.length)return;
- if(!button.dataset.confirm){button.dataset.confirm='1';button.textContent='Joker wirklich auslassen?';return;}
- delete ch.wpReward;chCloseX();
 }
 // Wunschkarte mit Pack-Punkten
 function chSetWish(id){ch.wish=ch.wish===id?null:id;chSave();chSnd('flip');toast(ch.wish?'🌠 Als Wunschkarte gemerkt':'Wunschkarte entfernt');chCardDetail(id);}
@@ -4072,13 +4068,8 @@ function chPickPut(i,slot){
 }
 function chPickRe(){
  var B=chBX,panel=document.getElementById('chx-pick');if(!B||!B.bag||!panel)return;
- var i=B.selected,rc=i==null?null:B.res.cards[i],fits=rc&&chPickFits(i);
- var available=B.res.cards.some(function(card,j){return chPickCan(j);});
- var title=rc?CH_CM[rc.id].n+' ausgewählt':B.picks.length?B.picks.length+'/'+chPickMax()+' vorgemerkt':available?(chPickMax()===1?'Einen Joker wählen':'Bis zu zwei Joker wählen'):B.reward&&chInDeck(B.reward.id)?'Dieser Joker ist bereits in deiner Gym Bag.':'Kein neuer Joker verfügbar';
- var hint=rc?(fits?(B.picks.length===chPickMax()?'Zieh den Joker in die Gym Bag, um deine letzte Wahl zu ersetzen.':'Zieh den Joker in deine Gym Bag.'):'Verkaufe einen Joker, um Platz zu schaffen.'):B.picks.length?'Vorgemerkt bis zum Verlassen. Erneut antippen entfernt den Joker.':'';
- panel.innerHTML='<div class="chx-pick big"><b>'+title+'</b>'+hint+'</div>'+chBagHtml(B.bag,true)+
-    (B.bag.length>1?'<div class="chx-pick bag-sort-hint">Joker in der Gym Bag nach links oder rechts ziehen.</div>':'')+
-  (fits?'<div class="chx-pick"><button onclick="chPickPut('+i+')">In die Gym Bag</button></div>':'');
+ var i=B.selected,available=B.res.cards.some(function(card,j){return chPickCan(j);});
+ panel.innerHTML=chBagHtml(B.bag,true);
  B.res.cards.forEach(function(card,j){
   var el=document.getElementById(B.wp?'ch-bag-offer':'chc'+j);if(!el)return;
   var picked=B.picks.indexOf(j)>=0;
@@ -4090,8 +4081,6 @@ function chPickRe(){
  if(B.reward){
   var waiting=available&&!B.picks.length;
   document.getElementById('ch-wp-next').textContent=waiting?'Später':'Weiter';
-  var skip=document.getElementById('ch-wp-skip');
-  skip.hidden=!waiting;skip.textContent='Joker auslassen';delete skip.dataset.confirm;
  }
 }
 function chPickBindOffers(){
@@ -4103,8 +4092,9 @@ function chPickBindOffers(){
   card.addEventListener('keydown',function(e){
    if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}
   });
+  var ghost;
   chBagPointer(card,true,function(ev,dragged){
-   card.style.transform='';card.classList.remove('dragging');
+   if(ghost){ghost.remove();ghost=null;}
    if(!dragged||chBX!==B)return;
    var row=document.querySelector('#chx-pick .ch-deck'),bounds=row.getBoundingClientRect();
    if(ev.clientX>=bounds.left&&ev.clientX<=bounds.right&&ev.clientY>=bounds.top&&ev.clientY<=bounds.bottom){
@@ -4112,7 +4102,15 @@ function chPickBindOffers(){
     var slot=target&&target.closest('[data-slot]');
     chPickPut(i,slot?+slot.dataset.slot:null);
    }
-  },function(ev,dx,dy){card.classList.add('dragging');card.style.transform='translate('+dx+'px,'+dy+'px)';});
+  },function(ev,dx,dy){
+   if(!ghost){
+    var rect=card.getBoundingClientRect();
+    ghost=card.cloneNode(true);ghost.removeAttribute('id');ghost.setAttribute('aria-hidden','true');
+    Object.assign(ghost.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',animation:'none',pointerEvents:'none',zIndex:'9999'});
+    document.body.appendChild(ghost);
+   }
+   ghost.style.transform='translate('+dx+'px,'+dy+'px)';
+  });
  });
 }
 function chPickCommit(){
@@ -4263,7 +4261,9 @@ function chBagBind(root,deck,refresh,draft){
    if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}
   });
   card.addEventListener('click',function(){
-   if(deck[i])chBagDetail(deck,i,refresh,draft);
+   if(draft&&deck[i]&&chBX.picks.some(function(j){return chBX.offers[j]===deck[i];})){
+    chPickDeck(chBX.picks.find(function(j){return chBX.offers[j]===deck[i];}));
+   }else if(deck[i])chBagDetail(deck,i,refresh,draft);
    else if(draft&&chBX.selected!=null)chPickPut(chBX.selected,i);
    else chBagInfo('deck');
   });
