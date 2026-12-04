@@ -2007,6 +2007,26 @@ body.lean .tab[data-s="fortschritt"]{order:1}body.lean .tab-ch{order:2}body.lean
 .chs-sub{font-size:13px;font-weight:800;min-height:20px}
 .chs-sub>div{animation:chPop .5s both}
 .chs-goal{margin-top:10px;text-align:left}
+.chs-foe{position:relative;margin:-2px 0 12px;padding:10px 12px 8px;border-radius:14px;background:#0c0c1c;border:1px solid #2a2a48;text-align:left;transition:border-color .3s,box-shadow .3s}
+.chs-foe-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:14px}
+.chs-foe-t{font-size:11px;color:var(--t2);font-weight:700;white-space:nowrap}
+.chs-foe-bar{position:relative;height:14px;border-radius:8px;background:#1a1a30;margin-top:8px;overflow:hidden;box-shadow:inset 0 1px 3px #000}
+.chs-foe-bar .pv,.chs-foe-bar .fl{position:absolute;top:0;bottom:0;left:0;border-radius:8px}
+.chs-foe-bar .pv{background:#ffffff1f;z-index:1}
+.chs-foe-bar .fl{background:linear-gradient(90deg,#3b82f6,#a855f7,#ff2d55);box-shadow:0 0 10px #a855f7}
+.chs-foe-v{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-top:5px;font-variant-numeric:tabular-nums}
+.chs-foe-v b{font-family:'Orbitron',monospace;color:#fff;font-size:14px}
+.chs-foe.tense{border-color:#ff2d55;animation:chsTense .55s ease-in-out infinite}
+.chs-foe.tense .fl{background:linear-gradient(90deg,#a855f7,#ff2d55)}
+.chs-foe.won{border-color:#ffc400;box-shadow:0 0 26px #ffc40099;animation:chsWon .5s cubic-bezier(.2,1.8,.4,1)}
+.chs-foe.won .fl{background:linear-gradient(90deg,#ffc400,#fff1a8,#ffc400);box-shadow:0 0 16px #ffc400}
+.chs-foe.won .chs-foe-v b{color:#ffc400}
+.chs-foe.lose{border-color:#ff3d5a66}.chs-foe.lose .fl{background:#ff3d5a;box-shadow:none}
+.chs-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-7deg);padding:4px 12px;border:2px solid #ffc400;border-radius:8px;background:#1a1200e6;
+ font-family:'Orbitron',monospace;font-weight:900;font-size:18px;letter-spacing:1px;color:#ffc400;text-shadow:0 0 12px #ff9500;white-space:nowrap;pointer-events:none;animation:chsStamp .45s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes chsTense{0%,100%{box-shadow:0 0 0 #ff2d5500}50%{box-shadow:0 0 18px #ff2d55aa}}
+@keyframes chsWon{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes chsStamp{0%{transform:translate(-50%,-50%) rotate(-7deg) scale(2.6);opacity:0}100%{transform:translate(-50%,-50%) rotate(-7deg) scale(1);opacity:1}}
 .chs-gl{display:flex;justify-content:space-between;font-size:11px;color:var(--t2)}
 .chs-gb{height:8px;border-radius:5px;background:#1a1a30;margin-top:5px;overflow:hidden}
 .chs-gb div{height:100%;background:linear-gradient(90deg,#3b82f6,#ff2d55);border-radius:5px}
@@ -3774,7 +3794,13 @@ function chTone(f,d){if(!ch.set.snd)return;try{chAC=chAC||new(window.AudioContex
 function chScoreShow(it,R,I,deck){
  var old=document.getElementById('ch-score');if(old)old.remove();
  var el=document.createElement('div');el.id='ch-score';el.className='chs';
- var h='<div class="chs-box"><div class="chs-ex">'+it.ex+'</div><div class="chs-cm"><div class="chs-c"><small>CHIPS</small><b id="chs-c">0</b></div><div class="chs-x">×</div><div class="chs-m"><small>MULT</small><b id="chs-m">0</b></div></div><div class="chs-lab" id="chs-lab">&nbsp;</div>';
+ var F=I.fo,h='<div class="chs-box">';
+ // Gegner und Ziel stehen oben, die Leiste füllt sich mit dem Ergebnis (Corey 04.12.)
+ if(F){var pv0=Math.max(0,F.fp-R.pts),pw=Math.min(100,pv0/F.goal*100);
+  h+='<div class="chs-foe" id="chs-foe"><div class="chs-foe-h"><span>'+chFoeE(F.foe,F.bk)+' '+chFoeName(F.foe,F.bk)+'</span><span class="chs-foe-t">Versuch '+F.tries+'/'+CH_TRIES+'</span></div>'+
+   '<div class="chs-foe-bar"><div class="pv" style="width:'+pw+'%"></div><div class="fl" id="chs-ff" style="width:'+pw+'%"></div></div>'+
+   '<div class="chs-foe-v"><span><b id="chs-fv">'+chBig(pv0)+'</b> / '+chBig(F.goal)+'</span><span>Ziel</span></div></div>';}
+ h+='<div class="chs-ex">'+it.ex+'</div><div class="chs-cm"><div class="chs-c"><small>CHIPS</small><b id="chs-c">0</b></div><div class="chs-x">×</div><div class="chs-m"><small>MULT</small><b id="chs-m">0</b></div></div><div class="chs-lab" id="chs-lab">&nbsp;</div>';
  var bk=I.fo&&I.fo.foe===2?I.fo.bk:null;if(bk)h+='<div class="chs-boss">'+CH_BOSS[bk].e+' BODYBUILDER: '+CH_BOSS[bk].n+'</div>';
  var nS=Math.max(5,chDeckCap(),deck.length);h+='<div class="chs-deck" style="grid-template-columns:repeat('+nS+',minmax(0,1fr))">';
  for(var i=0;i<nS;i++){var d=deck[i];h+=d?'<div class="chs-k r-'+CH_CM[d.id].r+chVarCls(d.v)+'" id="chs-k'+i+'"><span>'+CH_CM[d.id].e+'</span>'+(d.v?'<i class="vfx"></i>':'')+'</div>':'<div class="chs-k empty"></div>';}
@@ -3798,14 +3824,16 @@ function chScoreShow(it,R,I,deck){
  }
  function finish(){
   if(fin)return;fin=true;el.querySelector('.chs-box').classList.add('fin');timers.forEach(clearTimeout);show(steps[steps.length-1],steps.length);
-  var tE=el.querySelector('#chs-tot'),t0=performance.now(),D=Math.min(900,350+R.pts/4);
-  (function f(now){var k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);tE.textContent=chBig(R.pts*e);if(k<1&&el.isConnected)requestAnimationFrame(f);else{tE.textContent=chBig(R.pts);pop(tE);}})(t0);
-  tE.classList.add('on');
-  var big=I.hit||I.rec||R.crit;
-  timers=[setTimeout(function(){
+  var tE=el.querySelector('#chs-tot'),big=I.rec||R.crit;
+  tE.classList.add('on');canClose=Infinity;
+  chsBar(tE,function(){
+   var fe=el.querySelector('#chs-foe');fe.classList.add('won');
+   fe.insertAdjacentHTML('beforeend','<div class="chs-stamp">'+(F.foe===2?'👑 ':'⚔️ ')+'BESIEGT!</div>');
+   var fl=document.createElement('div');fl.className='chx-flash';fl.style.background='#ffc400';document.body.appendChild(fl);setTimeout(function(){fl.remove();},650);
+   chConfetti(['#ffc400','#ff2d55','#3b82f6','#fff'],200);chSnd('leg');vib([60,30,60,30,160]);
+  },function(){
    var s='<div>+'+R.xp+' XP · +'+I.coins+' <i class="cn"></i></div>';
-   var F=I.fo;if(F){var fn=chFoeE(F.foe,F.bk)+' '+chFoeName(F.foe,F.bk);
-    s+='<div class="chs-goal'+(F.win?' ok':F.lose?' lose':'')+'"><div class="chs-gl"><span>'+fn+' · '+F.tries+'/'+CH_TRIES+'</span><span>'+chBig(F.fp)+' / '+chBig(F.goal)+'</span></div><div class="chs-gb"><div style="width:'+Math.min(100,F.fp/F.goal*100)+'%"></div></div></div>';
+   if(F){
     if(F.win)s+='<div class="chs-hit">'+(F.foe===2?'👑 ':'⚔️ ')+chFoeName(F.foe,F.bk).toUpperCase()+' BESIEGT · SHOP OFFEN</div>';
     else if(F.dead)s+='<div class="chs-hit bad">💀 RUN VORBEI</div>';
     else if(F.lose)s+='<div class="chs-hit bad">💔 −1 ❤️ · NEUER ANLAUF</div>';
@@ -3816,11 +3844,36 @@ function chScoreShow(it,R,I,deck){
    el.querySelector('#chs-sub').innerHTML=s;
    el.querySelectorAll('#chs-rl .chs-r').forEach(function(r){r.onclick=function(e){e.stopPropagation();if(r.querySelector('.why'))r.classList.toggle('open');};});
    el.querySelector('.chs-cm').onclick=function(e){if(!fin)return;e.stopPropagation();var l=el.querySelector('#chs-rl');l.hidden=!l.hidden;};
-   if(F&&F.lose&&!big){chSnd('bad');vib([120,60,120]);}else chSnd(big?'leg':'box');if(!(F&&F.lose))vib(big?[60,30,60,30,140]:[40,30,60]);
-   if(big)chConfetti(['#ffc400','#ff2d55','#3b82f6','#fff'],160);
-  },D),setTimeout(function(){var sk=el.querySelector('#chs-skip');if(sk){sk.textContent='Tippen zum Schließen';sk.classList.add('done');}},D+300)];
-  // Bleibt offen, bis man tippt (Corey 27.11.: Score ansehen und Screenshot machen). Kurze Sperre gegen Doppeltipp.
-  canClose=Date.now()+500;
+   // Sieg wurde schon beim Überqueren der Ziellinie gefeiert; ohne Sieg keine Party
+   if(F&&F.lose){chSnd('bad');vib([120,60,120]);}else if(!(F&&F.win)){chSnd(big?'leg':'box');vib(big?[60,30,60,30,140]:[40,30,60]);}
+   if(big&&!(F&&F.win))chConfetti(['#ffc400','#ff2d55','#3b82f6','#fff'],160);
+   if(F&&F.lose){var fe=el.querySelector('#chs-foe');if(fe)fe.classList.add('lose');}
+   canClose=Date.now()+400;
+   timers.push(setTimeout(function(){var sk=el.querySelector('#chs-skip');if(sk){sk.textContent='Tippen zum Schließen';sk.classList.add('done');}},300));
+  });
+ }
+ // Leiste: füllt sich von den bisherigen Punkten bis zum neuen Stand. Zwischen 95 % und 105 % des Ziels
+ // wird es spannend: erst zügig bis 85 %, dann langsam und immer langsamer bis zum Ergebnis.
+ var bar=null;
+ function chsBar(tE,onCross,onEnd){
+  var goal=F?F.goal:1,to=F?F.fp:R.pts,from=F?Math.max(0,to-R.pts):0,r=to/goal,near=!!F&&r>=.95&&r<1.05;
+  // Phase 1 zügig bis 85 %, Phase 2 kriecht bis zur Ziellinie (oder bis knapp davor), Phase 3 kurz über die Linie hinaus.
+  var mid=near?Math.max(from,Math.min(to,goal*.85)):to,cap=near?Math.max(mid,Math.min(to,goal)):to;
+  var D1=near?(mid>from?700:0):Math.min(1100,450+R.pts/4),D2=near?2600:0,D3=near&&to>cap?350:0;
+  var fill=el.querySelector('#chs-ff'),vE=el.querySelector('#chs-fv'),fe=el.querySelector('#chs-foe'),crossed=from>=goal,tick=Math.floor(from/goal*40),t0=performance.now();
+  bar={skip:false};
+  function val(t){if(bar.skip||t>=D1+D2+D3)return to;if(t<D1){var k=t/D1;return from+(mid-from)*(near?k*(2-k):1-Math.pow(1-k,3));}
+   if(t<D1+D2){var k2=(t-D1)/D2;return mid+(cap-mid)*(1-Math.pow(1-k2,3));}return cap+(to-cap)*((t-D1-D2)/D3);}
+  (function f(now){
+   var t=now-t0,v=val(t),done=v===to;
+   tE.textContent=chBig(Math.max(0,v-from));
+   if(F){fill.style.width=Math.min(100,v/goal*100)+'%';vE.textContent=chBig(v);
+    if(near&&t>=D1&&!done&&!crossed)fe.classList.add('tense');
+    if(near&&!bar.skip){var n=Math.floor(v/goal*40);if(n>tick){tick=n;chTone(260+Math.min(1,v/goal)*520,.07);vib(8);}}
+    if(!crossed&&v>=goal){crossed=true;fe.classList.remove('tense');onCross();}}
+   if(!done&&el.isConnected){requestAnimationFrame(f);return;}
+   bar=null;if(fe)fe.classList.remove('tense');pop(tE);onEnd();
+  })(t0);
  }
  // Rechnung: jeder Schritt mit Wert und Zwischenstand Chips × Mult (Corey 28.11.: Punktzahl nachvollziehen)
  function rechnung(){
@@ -3845,7 +3898,7 @@ function chScoreShow(it,R,I,deck){
  var canClose=0;
  function close(){if(Date.now()<canClose)return;timers.forEach(clearTimeout);if(!el.isConnected)return;el.remove();chScoring=null;if(chQ.length){chQ.shift()();return;}chPlay();}
  chScoring={el:el};
- el.onclick=function(){if(!fin)finish();else close();};
+ el.onclick=function(){if(!fin)finish();else if(bar)bar.skip=true;else close();};
  steps.forEach(function(s,n){timers.push(setTimeout(function(){show(s,n);if(n===steps.length-1)timers.push(setTimeout(finish,dt+150));},120+n*dt));});
 }
 function chShowUndo(){
