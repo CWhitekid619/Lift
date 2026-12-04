@@ -2398,6 +2398,16 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .wish-star[aria-pressed="true"]{color:#ffc400}
 .chx-btns .wish-star{align-self:center;width:44px}
 .ch-bag-actions button,.chx-btns button{min-height:44px}
+/* Sell sits under the card, so it never covers the card's header. */
+.dk-cw{display:flex;flex-direction:column;align-items:center}
+.dk-cw .dk-sell{position:static;margin-top:12px;min-height:44px}
+.ch-bag-pos{z-index:1;margin-top:14px;text-align:center}
+.ch-bag-pos-t{font-size:12px;color:var(--t2);font-weight:700;margin-bottom:6px}
+.ch-bag-pos-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ch-bag-pos-s{width:44px;height:44px;border-radius:10px;border:1px solid #2a2a44;background:#141428;font-size:22px;padding:0;cursor:pointer;opacity:.55}
+.ch-bag-pos-s.cur{opacity:1;border:2px solid var(--ac);box-shadow:0 0 12px var(--ac)}
+.ch-bag-pos-s.moved{animation:chPosIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chPosIn{from{transform:scale(1.35)}}
 @media(max-height:650px){.chx-name{margin-bottom:10px}.chx-btns{margin-top:8px}.ch-pick-panel .ch-deckbox{margin-top:4px}}
 </style>
 <div id="chx" class="chx hidden"></div>
@@ -4427,18 +4437,23 @@ function chBagInfo(key){
  chBagOverlay('<div class="chx-big">'+info[0]+'</div><div class="chx-name">'+info[1]+'</div><div class="chx-info2">'+
   info[2].map(function(t){return '<div>'+t+'</div>';}).join('')+'</div>');
 }
-function chBagDetail(deck,i,refresh,draft){
+function chBagDetail(deck,i,refresh,draft,moved){
  var d=deck[i],c=CH_CM[d.id],pending=draft&&ch.deck.indexOf(d)<0;
  var h='<div class="chx-rays" style="--c:'+CH_RC[c.r]+'"></div><div class="dk-cw">'+chBigCard(c,d)+
   (pending?'':'<button class="dk-sell" data-bag-sell>Verkaufen <i class="cn"></i><b>'+chSellV(d)+'</b></button>')+'</div>';
- h+='<div class="ch-bag-actions"><button class="btn bs" data-bag-move="-1"'+(i===0?' disabled':'')+'>← Links</button>'+
- 
-  '<button class="btn bs" data-bag-move="1"'+(i===deck.length-1?' disabled':'')+'>Rechts →</button></div>';
+ // Position in the bag: the buttons move this card, so show where it sits. Tapping another slot opens that card.
+ h+='<div class="ch-bag-pos"><div class="ch-bag-pos-t">Platz '+(i+1)+' von '+deck.length+' in deiner Gym Bag</div><div class="ch-bag-pos-row">'+
+  deck.map(function(o,k){return '<button type="button" class="ch-bag-pos-s'+(k===i?' cur':'')+(moved&&k===i?' moved':'')+'" data-bag-go="'+k+'" aria-label="'+CH_CM[o.id].n+'"'+(k===i?' aria-current="true"':'')+'>'+CH_CM[o.id].e+'</button>';}).join('')+'</div></div>';
+ h+='<div class="ch-bag-actions"><button class="btn bs" data-bag-move="-1"'+(i===0?' disabled':'')+'>◀ Nach links schieben</button>'+
+  '<button class="btn bs" data-bag-move="1"'+(i===deck.length-1?' disabled':'')+'>Nach rechts schieben ▶</button></div>';
  var inf=(chBossIs('jailer')&&i===0?'<div>⛓️ Boss The Jailer: Diese Karte ist gesperrt.</div>':'')+(i>=chDeckCap(deck)?'<div>💤 Inaktiv: Kein Platz frei. Schieb sie nach links oder verdien dir einen Platz.</div>':'')+(d.per?'<div>⌛ Vergänglich: noch '+d.per+(d.per===1?' Tag':' Tage')+'.</div>':'')+(d.rent?'<div><i class="cn"></i> Miete: kostet '+d.rent+' <i class="cn"></i> pro Tag.</div>':'')+(ch.mast[d.id]?'<div>⭐ Gemeistert in der '+CH_LIGA[ch.mast[d.id]-1].n+'.</div>':'');
  if(inf)h+='<div class="chx-info2">'+inf+'</div>';
  var overlay=chBagOverlay(h);
  overlay.querySelectorAll('[data-bag-move]').forEach(function(b){
-  b.onclick=function(){var j=i+Number(b.dataset.bagMove);chBagMove(deck,i,j,refresh,draft);chBagDetail(deck,j,refresh,draft);};
+  b.onclick=function(){var j=i+Number(b.dataset.bagMove);chBagMove(deck,i,j,refresh,draft);chBagDetail(deck,j,refresh,draft,true);};
+ });
+ overlay.querySelectorAll('[data-bag-go]').forEach(function(b){
+  b.onclick=function(){var k=Number(b.dataset.bagGo);if(k!==i)chBagDetail(deck,k,refresh,draft);};
  });
  if(!pending)overlay.querySelector('[data-bag-sell]').onclick=function(){
   var b=this;
