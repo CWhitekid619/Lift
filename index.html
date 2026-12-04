@@ -2424,6 +2424,9 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .dk-cw{display:flex;flex-direction:column;align-items:center}
 .dk-cw .dk-sell{position:static;margin-top:12px;min-height:44px}
 .ch-bag-pos{z-index:1;margin-top:14px;text-align:center}
+.dk-nav{display:flex;align-items:center;gap:6px;z-index:2;max-width:100%}
+.dk-nb{flex:none;width:44px;height:64px;border-radius:12px;border:1px solid #33335a;background:#141428cc;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0 0 4px}
+.dk-nb:disabled{opacity:.2;cursor:default}
 .ch-bag-pos-t{font-size:12px;color:var(--t2);font-weight:700;margin-bottom:6px}
 .ch-bag-pos-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .ch-bag-pos-s{width:44px;height:44px;border-radius:10px;border:1px solid #2a2a44;background:#141428;font-size:22px;padding:0;cursor:pointer;opacity:.55}
@@ -4233,8 +4236,11 @@ function chPickRe(){
  chBagBind(panel,B.bag,chPickRe,true);
  if(B.wishPrice)document.getElementById('ch-wp-next').textContent=B.picks.length?'Weiter':'Zurück';
  if(B.reward){
-  var waiting=available&&!B.picks.length;
-  document.getElementById('ch-wp-next').textContent=waiting?'Später':'Weiter';
+  var waiting=available&&!B.picks.length,nb=document.getElementById('ch-wp-next');
+  // Wonder Pick ablehnen (Corey 04.12.): sonst bleibt der Button für immer stehen. Zweimal tippen gegen Versehen.
+  nb.textContent=waiting?'Nicht nehmen':'Weiter';delete nb.dataset.ok;
+  nb.onclick=waiting?function(){if(!nb.dataset.ok){nb.dataset.ok=1;nb.textContent='Wirklich nicht nehmen?';return;}
+   delete ch.wpReward;if(ch.wp){ch.wp.done=true;ch.wp.resultSaved=true;}chSave();chCloseX();toast('Wonder Pick abgelehnt');}:chCloseX;
  }
 }
 function chPickBindOffers(){
@@ -4499,19 +4505,28 @@ function chBagInfo(key){
 }
 function chBagDetail(deck,i,refresh,draft,moved){
  var d=deck[i],c=CH_CM[d.id],pending=draft&&ch.deck.indexOf(d)<0;
- var h='<div class="chx-rays" style="--c:'+CH_RC[c.r]+'"></div><div class="dk-cw">'+chBigCard(c,d)+
-  (pending?'':'<button class="dk-sell" data-bag-sell>Verkaufen <i class="cn"></i><b>'+chSellV(d)+'</b></button>')+'</div>';
+ // ‹ › blättern zur Nachbarkarte (Corey 04.12.), Wischen auch
+ var h='<div class="chx-rays" style="--c:'+CH_RC[c.r]+'"></div><div class="dk-nav"><button type="button" class="dk-nb" data-bag-nav="-1" aria-label="Vorherige Karte"'+(i===0?' disabled':'')+'>‹</button><div class="dk-cw">'+chBigCard(c,d)+
+  (pending?'':'<button class="dk-sell" data-bag-sell>Verkaufen <i class="cn"></i><b>'+chSellV(d)+'</b></button>')+'</div>'+
+  '<button type="button" class="dk-nb" data-bag-nav="1" aria-label="Nächste Karte"'+(i===deck.length-1?' disabled':'')+'>›</button></div>';
  // Position in the bag: the buttons move this card, so show where it sits. Tapping another slot opens that card.
  h+='<div class="ch-bag-pos"><div class="ch-bag-pos-t">Platz '+(i+1)+' von '+deck.length+' in deiner Gym Bag</div><div class="ch-bag-pos-row">'+
   deck.map(function(o,k){return '<button type="button" class="ch-bag-pos-s'+(k===i?' cur':'')+(moved&&k===i?' moved':'')+'" data-bag-go="'+k+'" aria-label="'+CH_CM[o.id].n+'"'+(k===i?' aria-current="true"':'')+'>'+CH_CM[o.id].e+'</button>';}).join('')+'</div></div>';
- h+='<div class="ch-bag-actions"><button class="btn bs" data-bag-move="-1"'+(i===0?' disabled':'')+'>◀ Nach links schieben</button>'+
-  '<button class="btn bs" data-bag-move="1"'+(i===deck.length-1?' disabled':'')+'>Nach rechts schieben ▶</button></div>';
+ h+='<div class="ch-bag-actions"><button class="btn bs" data-bag-move="-1"'+(i===0?' disabled':'')+'>⇠ Platz tauschen</button>'+
+  '<button class="btn bs" data-bag-move="1"'+(i===deck.length-1?' disabled':'')+'>Platz tauschen ⇢</button></div>';
  var inf=(chBossIs('jailer')&&i===0?'<div>⛓️ Boss The Jailer: Diese Karte ist gesperrt.</div>':'')+(i>=chDeckCap(deck)?'<div>💤 Inaktiv: Kein Platz frei. Schieb sie nach links oder verdien dir einen Platz.</div>':'')+(d.per?'<div>⌛ Vergänglich: noch '+d.per+(d.per===1?' Tag':' Tage')+'.</div>':'')+(d.rent?'<div><i class="cn"></i> Miete: kostet '+d.rent+' <i class="cn"></i> pro Tag.</div>':'')+(ch.mast[d.id]?'<div>⭐ Gemeistert in der '+CH_LIGA[ch.mast[d.id]-1].n+'.</div>':'');
  if(inf)h+='<div class="chx-info2">'+inf+'</div>';
  var overlay=chBagOverlay(h);
  overlay.querySelectorAll('[data-bag-move]').forEach(function(b){
   b.onclick=function(){var j=i+Number(b.dataset.bagMove);chBagMove(deck,i,j,refresh,draft);chBagDetail(deck,j,refresh,draft,true);};
  });
+ overlay.querySelectorAll('[data-bag-nav]').forEach(function(b){
+  b.onclick=function(e){e.stopPropagation();var k=i+Number(b.dataset.bagNav);if(deck[k])chBagDetail(deck,k,refresh,draft);};
+ });
+ var sx=null,cw=overlay.querySelector('.dk-cw');
+ cw.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+ cw.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
+  var k=Math.abs(dx)>50?i+(dx<0?1:-1):i;if(k!==i&&deck[k])chBagDetail(deck,k,refresh,draft);},{passive:true});
  overlay.querySelectorAll('[data-bag-go]').forEach(function(b){
   b.onclick=function(){var k=Number(b.dataset.bagGo);if(k!==i)chBagDetail(deck,k,refresh,draft);};
  });
