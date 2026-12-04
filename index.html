@@ -4185,7 +4185,7 @@ function chPickRemove(i){
 function chPickDeck(i){
  if(!chBX||!chBX.bag||!chPickCan(i))return;
  if(chBX.picks.indexOf(i)>=0){chPickRemove(i);chBX.selected=null;}
- else chBX.selected=i;
+ else chBX.selected=chBX.selected===i?null:i; // nochmal tippen = abwählen (Corey 04.12.)
  chSnd('tick');chHaptic();chPickRe();
 }
 function chPickReplace(i){
@@ -4237,10 +4237,9 @@ function chPickRe(){
  if(B.wishPrice)document.getElementById('ch-wp-next').textContent=B.picks.length?'Weiter':'Zurück';
  if(B.reward){
   var waiting=available&&!B.picks.length,nb=document.getElementById('ch-wp-next');
-  // Wonder Pick ablehnen (Corey 04.12.): sonst bleibt der Button für immer stehen. Zweimal tippen gegen Versehen.
-  nb.textContent=waiting?'Nicht nehmen':'Weiter';delete nb.dataset.ok;
-  nb.onclick=waiting?function(){if(!nb.dataset.ok){nb.dataset.ok=1;nb.textContent='Wirklich nicht nehmen?';return;}
-   delete ch.wpReward;if(ch.wp){ch.wp.done=true;ch.wp.resultSaved=true;}chSave();chCloseX();toast('Wonder Pick abgelehnt');}:chCloseX;
+  // Immer „Weiter“. Ohne Karte in der Bag = Wonder Pick abgelehnt, ohne Rückfrage (Corey 04.12.)
+  nb.textContent='Weiter';
+  nb.onclick=waiting?function(){delete ch.wpReward;if(ch.wp){ch.wp.done=true;ch.wp.resultSaved=true;}chSave();chCloseX();}:chCloseX;
  }
 }
 function chPickBindOffers(){
