@@ -3685,8 +3685,9 @@ function chWoDone(){
  Object.keys(sel).forEach(function(g){for(var i=0;i<sel[g];i++)ch.log.push({t:Date.now(),d:t,ex:'Workout',g:g,r:0,w:0,feel:'passt',pts:0,wo:1});});
  R.wo.push(t);ch.stats.wos=(ch.stats.wos||0)+1;chDebTick(n);
  var r=chWoApply(n,first);chWoSel=null;
- chCloseX();chConfetti(['#00f5ff','#ffc400','#fff'],180);chSnd('leg');vib([60,30,60,30,140]);
- chBanner('🏋️ Workout: '+n+' Sätze → +'+chBig(r.pts)+' Punkte','#00f5ff');
+ chCloseX();
+ // Gleiche Auswertung wie nach einer Übung: Gegner oben, Leiste füllt sich (Corey 04.12.)
+ chScoreShow({ex:'🏋️ Workout · '+n+' Sätze'},{pts:r.pts,xp:n*8,coins:0,st:[{k:'base',chips:r.pts,mult:1,lab:n+' Sätze × 8 % vom Ziel'}]},{coins:ch.coins-c0,fo:r.fo},[]);
 }
 // Rechnet ein Workout mit n Sätzen ab (auch für die Simulation)
 // v6: Workout = ein Angriff mit 8 % des Gegner-Ziels pro Satz (max. 90 %, beim Bodybuilder die Hälfte) und erfüllt den Tagesstapel
