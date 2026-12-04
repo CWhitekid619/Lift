@@ -51,7 +51,7 @@ function i18nNum(o){return o.replace(/(\d)\.(\d{3})(?!\d)/g,'$1\u0001$2').replac
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07080f;--s1:#131320;--s2:#0d0d18;--s3:#0a0a14;--bd:#1e1e2e;--ac:#00f5ff;--ac2:#bf00ff;--tx:#eeeef5;--t2:#6b7280;--t3:#374151;--gr:#00ff9f;--r:12px;--th:70px}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;height:100%;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--th) + env(safe-area-inset-bottom) + 28px);-webkit-overflow-scrolling:touch}
@@ -3989,8 +3989,8 @@ function chOpenBox(shop){
  if(chBX)return;
  if(!shop&&chFirst('kisten','chOpenBox()'))return;
  var tier=ch.boxes.shift(),B=CH_BOX[tier],res={cards:[],ex:[]};
- for(var i=0;i<B.cards;i++){var rar=chRollRar(B.odds);var c=chPickCard(rar,res.cards.map(function(rc){return rc.id;}));
-  if(B.my&&i===0&&ch.lastBoss&&Math.random()<B.my){c=CH_CM[CH_BOSS[ch.lastBoss].card];rar='m';}
+ for(var i=0;i<B.cards;i++){var rar=chRollRar(B.odds);var c=chPickCard(rar,res.cards.map(function(rc){return rc.id;}).concat(ch.deck.map(function(d){return d.id;})));
+  if(B.my&&i===0&&ch.lastBoss&&!chInDeck(CH_BOSS[ch.lastBoss].card)&&Math.random()<B.my){c=CH_CM[CH_BOSS[ch.lastBoss].card];rar='m';}
   var v=chRollVar(B.vb),g=chGain(c.id,v);
   var dx=0;if(!g.isNew&&!g.newVar){dx=CH_DUPC[rar];ch.coins+=dx;}
   if(rar==='l')ch.pity=0;else if(rar!=='m')ch.pity++;res.cards.push({id:c.id,isNew:g.isNew,newVar:g.newVar,dx:dx,v:v});}
