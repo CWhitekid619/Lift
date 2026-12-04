@@ -2099,7 +2099,7 @@ body.lean .tab[data-s="fortschritt"]{order:1}body.lean .tab-ch{order:2}body.lean
 .wpc.pick{transform:translateY(-14px) scale(1.12);z-index:3}.wpc.dim{opacity:.45;transform:scale(.92)}
 @keyframes chHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}
 @keyframes chHue{to{filter:hue-rotate(360deg)}}
-@media (max-height:740px){.chc.big{width:180px;height:270px}.chc.big .chc-em{font-size:56px;margin:6px 0}.chx-info2 div{padding:7px 10px;font-size:12px}}
+@media (max-height:740px){.chc.big{width:180px}.chx-info2 div{padding:7px 10px;font-size:12px}}
 /* Fortschritt-Tab */
 .pg{padding:0 14px}
 .pg-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#161630,#0e0e1c);border:1px solid #2e2e55}
@@ -2342,22 +2342,47 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .pg-run{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid #1f1f36;font-size:12px}
 .pg-run b{font-weight:800}.pg-run small{grid-column:1/-1;color:var(--t3);font-size:10px}
 
-/* Reward cards size to the longest face in a row. The back overlays that same box. */
-.chx-cards{display:grid;grid-template-columns:repeat(var(--offers),minmax(0,1fr));width:min(100%,calc(var(--offers) * 152px));gap:6px;flex-shrink:0}
-.ch-pack-card{display:flex;width:100%;height:auto;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit}
-.ch-pack-card .chc-in{height:auto;display:flex}
-.ch-pack-card .chc-front,.chc.big.flip .chc-front{position:relative;width:100%;height:auto;box-sizing:border-box;overflow-wrap:anywhere}
-.ch-pack-card .chc-front{min-height:145px;padding:17px 5px 8px;gap:4px}
-.ch-pack-card .chc-em{font-size:clamp(24px,8vw,36px);margin:0}
-.ch-pack-card .chc-rar,.ch-pack-card .chc-dup{font-size:10px;line-height:1.2}
-.ch-pack-card .chc-nm{font-size:13px}
-.ch-pack-card .chc-eff{font-size:clamp(12px,3.55vw,14px);line-height:1.25;margin:0;padding:4px}
-.ch-pack-card .vtag{top:2px;left:2px;font-size:9px}
-.ch-pack-card .chc-new{font-size:8px;top:3px}
-.chc.big.flip,.chc.big.flip .chc-in{height:auto;flex-shrink:0}
-.chc.big.flip .chc-front{min-height:240px;padding:20px 10px 12px}
-.chc.big.flip .chc-eff{font-size:14px;line-height:1.3}
-.ch-wp-offer .chc.big.flip .chc-front{min-height:176px}
+/* Trading-card anatomy: every reward card keeps the 5:7 card format (63 × 88 mm).
+   Sizes use container units, so a card looks the same at every width. chFitCards()
+   only shrinks the text when a long effect would not fit. */
+.chx-cards{display:grid;grid-template-columns:repeat(var(--offers),minmax(0,1fr));width:min(100%,calc(var(--offers) * 150px));gap:8px;flex-shrink:0}
+.ch-pack-card{display:block;width:100%;height:auto;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit}
+.ch-pack-card,.chc.big{container-type:inline-size}
+.chc.big{height:auto}
+.ch-pack-card .chc-in,.chc.big .chc-in{width:100%;height:auto;aspect-ratio:5/7}
+.ch-pack-card .chc-f,.chc.big .chc-f{border-radius:6cqw;border-width:max(2px,1.6cqw)}
+.ch-pack-card .chc-back span,.chc.big .chc-back span{font-size:34cqw}
+.ch-pack-card .chc-front,.chc.big .chc-front{--fit:1;position:absolute;inset:0;height:auto;min-height:0;box-sizing:border-box;padding:5cqw 5cqw 4.5cqw;gap:3cqw;
+ justify-content:flex-start;align-items:stretch;overflow-wrap:anywhere;hyphens:auto;
+ box-shadow:0 0 18px var(--rc),inset 0 0 0 1.4cqw #0a0a16,inset 0 0 0 calc(1.4cqw + 1px) color-mix(in srgb,var(--rc) 45%,transparent)}
+.chc-hd{display:flex;justify-content:center;align-items:center;gap:2cqw;flex:none;margin-top:1cqw}
+.chc-hd::before,.chc-hd::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--rc))}
+.chc-hd::after{background:linear-gradient(270deg,transparent,var(--rc))}
+.ch-pack-card .chc-rar,.chc.big .chc-rar{font-size:6.8cqw;letter-spacing:.14em;line-height:1;white-space:nowrap}
+.chc.big .chc-front{hyphens:manual}
+.chc.big .chc-rar{white-space:normal;text-align:center;line-height:1.2}
+.chc-hd::before,.chc-hd::after{min-width:4cqw}
+.chc-art{flex:1 1 0;min-height:20cqw;position:relative;z-index:3;display:grid;place-items:center;overflow:hidden;border-radius:4cqw;container-type:size;
+ background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 38%,#15152c),#090914 78%);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 60%,transparent),inset 0 -10px 18px #0009}
+.chc-art::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 40%);pointer-events:none}
+.ch-pack-card .chc-em,.chc.big .chc-em{font-size:min(36cqw,72cqh);margin:0;line-height:1;filter:drop-shadow(0 4px 6px #000a)}
+.ch-pack-card .chc-nm,.chc.big .chc-nm{flex:none;position:relative;z-index:3;font-size:calc(10cqw * var(--fit));line-height:1.12;text-align:center;text-shadow:0 1px 2px #000}
+.ch-pack-card .chc-eff,.chc.big .chc-eff{flex:none;position:relative;z-index:3;margin:0;box-sizing:border-box;min-height:calc(3 * 1.22em + 5cqw);
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ font-size:calc(9.4cqw * var(--fit));line-height:1.22;padding:2.5cqw 3cqw;border-radius:3cqw;
+ background:#0a0a16eb;border:1px solid color-mix(in srgb,var(--rc) 30%,#ffffff10)}
+.chc.big .chc-fl{flex:none;position:relative;z-index:3;font-size:calc(6.4cqw * var(--fit));margin:0;font-style:italic;color:var(--t2);text-align:center}
+.ch-pack-card .chc-dup{flex:none;position:relative;z-index:3;font-size:7cqw;line-height:1;margin:0;text-align:center}
+.chc-art .vtag,.chc.big .chc-art .vtag{top:4%;left:4%;font-size:max(7px,5.4cqw);padding:.35em .9em;letter-spacing:.12em}
+.ch-pack-card .chc-new{font-size:max(7px,5.6cqw);top:5cqw;right:-17cqw;padding:.25em 20cqw}
+.chc.big .chc-new{font-size:12px}
+.ch-wp-offer .chc.big{width:min(180px,46vw)}
+.ch-wp-offer .chc.big .chc-front{position:absolute;min-height:0}
+.ch-wp-offer .chc.big .chc-f{padding:5cqw}
+.ch-wp-offer .chc.big .chc-rar{font-size:6.8cqw}.ch-wp-offer .chc.big .chc-eff{font-size:calc(9.4cqw * var(--fit))}
+.ch-wp-offer .chc.big .chc-em{font-size:min(36cqw,72cqh);margin:0}
+.ch-wp-offer .chc.big .chc-nm{font-size:calc(10cqw * var(--fit))}
 .chx-btns,.ch-pick-panel,.chx-name{flex-shrink:0}
 .ch-offer.picked .chc-front{box-shadow:0 0 0 3px #3bff8f}
 .ch-dk .n{font-size:clamp(11px,3vw,13px);line-height:1.12}
@@ -3412,7 +3437,7 @@ function chWpShowReward(reward,price,wish){
   '<div id="ch-bag-offer" class="ch-wp-offer">'+chBigCard(c,null,false,reward.v)+'</div>'+
   (reward.dx?'<div class="chx-ex"><div>+'+reward.dx+' <i class="cn"></i></div></div>':'')+
   '<div id="chx-pick" class="ch-pick-panel"></div><div class="chx-btns"><button id="ch-wp-next" class="btn bs bf" onclick="chCloseX()">Weiter</button></div>';
- chPickRe();chPickBindOffers();
+ chPickRe();chPickBindOffers();chFitCards(x);
 }
 // Wunschkarte mit Pack-Punkten
 function chSetWish(id){ch.wish=ch.wish===id?null:id;chSave();chSnd('flip');chCardDetail(id);}
@@ -3584,7 +3609,7 @@ function chCiStep(k){
   h+='<div class="ci-q">Kurz auf die Waage? ⚖️</div><div class="ci-wt"><button onclick="chWtStep(-1)">−</button><input id="ci-wt" type="text" inputmode="decimal" value="'+String(L?L.v:chBW()).replace('.',',')+'"><span>kg</span><button onclick="chWtStep(1)">+</button></div>';
   h+='<div class="chx-btns"><button class="btn bp bf" onclick="chCiWt(1)">Speichern</button><button class="btn bs bf" onclick="chCiWt(0)">Heute nicht</button></div>';
  }
- x.innerHTML=h;chSnd('flip');chHaptic();
+ x.innerHTML=h;chFitCards(x);chSnd('flip');chHaptic();
 }
 function chWtStep(s){var i=document.getElementById('ci-wt');i.value=(Math.round(((parseFloat(String(i.value||0).replace(',','.'))||0)+s*.1)*10)/10).toFixed(1).replace('.',',');chHaptic();}
 function chCiPick(k,v){chCiS[k]=v;if(k==='food'){chCiStep('steps');return;}
@@ -4028,7 +4053,7 @@ function chBoxCards(){
   (rc.isNew?'<div class="chc-new">NEU</div>':rc.newVar?'<div class="chc-new">VARIANTE</div>':'')+
   (rc.isNew||rc.newVar?'':'<div class="chc-dup">+'+rc.dx+' <i class="cn"></i></div>')+'</div></div></button>';});
  h+='</div><div id="chx-after" style="z-index:1;display:flex;flex-direction:column;align-items:center;width:100%"></div>';
- x.innerHTML=h;
+ x.innerHTML=h;chFitCards(x);
 }
 function chFlip(i){
  var el=document.getElementById('chc'+i),box=chBX;if(!el||!box)return;
@@ -4253,10 +4278,24 @@ function chFxTxt(fx,d){
   return s+'.';}).join(' ');
 }
 function chCardFace(c,d,v,compact){
- return chVarFx(v)+'<div class="chc-rar">'+CH_RN[c.r]+(compact?'':' · '+chSetN(c.s))+'</div>'+
-  '<div class="chc-em">'+c.e+'</div><div class="chc-nm">'+c.n+'</div>'+
-  '<div class="chc-eff">'+chCardFx(c,d)+(v?' <b>'+CH_VAR[v].d+'</b>':'')+'</div>';
+ // Variant tag sits in the art window, so it never covers the rarity line.
+ return (v?'<i class="vfx"></i>':'')+'<div class="chc-hd"><span class="chc-rar">'+CH_RN[c.r]+(compact?'':' · '+chSetN(c.s))+'</span></div>'+
+  '<div class="chc-art">'+(v?'<b class="vtag">'+CH_VAR[v].n.toUpperCase()+'</b>':'')+'<span class="chc-em">'+c.e+'</span></div><div class="chc-nm">'+c.n+'</div>'+
+  '<div class="chc-eff"><span>'+chCardFx(c,d)+(v?' <b>'+CH_VAR[v].d+'</b>':'')+'</span></div>';
 }
+// Long effects shrink the text a little instead of stretching the card out of shape.
+function chFitCards(root){
+ (root||document).querySelectorAll('.ch-pack-card .chc-front,.chc.big .chc-front').forEach(function(f){
+  if(!f.offsetWidth)return;
+  var art=f.querySelector('.chc-art'),fit=1;f.style.setProperty('--fit',1);
+  var tight=function(){return f.scrollHeight>f.clientHeight+1||(art&&art.offsetHeight<art.offsetWidth*.22);};
+  while(fit>.66&&tight()){fit-=.04;f.style.setProperty('--fit',fit.toFixed(2));}
+ });
+}
+(function(){var q=0,run=function(){q=0;chFitCards();};
+ var go=function(){if(!q)q=requestAnimationFrame(run);};
+ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){var n=ms[i].addedNodes[j];if(n.nodeType===1&&(n.classList.contains('chc')||n.querySelector('.chc')))return go();}}).observe(document.body,{childList:true,subtree:true});
+ addEventListener('resize',go);if(document.fonts)document.fonts.ready.then(go);})();
 function chBigCard(c,d,lock,v){
  if(lock)return '<div class="chc big r-'+c.r+'"><div class="chc-in"><div class="chc-f chc-back"><span>?</span></div></div></div>';
  v=v||(d&&d.v)||'';
@@ -4278,7 +4317,7 @@ function chCardDetail(id,back,offerVariant){
  }
  if(locked&&c.r==='m')h+='<span>Boss Chest</span>';
  h+='<button class="btn bs bf" onclick="'+(back?'chShop(1)':'chShowCards(true)')+'">'+(back?'← Zum Shop':'← Zum Album')+'</button></div>';
- x.innerHTML=h;chSnd('flip');chHaptic();
+ x.innerHTML=h;chFitCards(x);chSnd('flip');chHaptic();
 }
 
 // ══════════ Deck: Detail, umsortieren, verkaufen ══════════
@@ -4379,7 +4418,7 @@ function chBagOverlay(html){
  if(!overlay){overlay=document.createElement('div');overlay.id='ch-bag-overlay';overlay.className='chx';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');document.body.appendChild(overlay);}
  overlay.innerHTML=html+'<div class="chx-btns"><button class="btn bp bf" data-bag-close>Fertig</button></div>';
  overlay.querySelector('[data-bag-close]').onclick=function(){overlay.remove();if(!chBusy())chPlay();};
- return overlay;
+ chFitCards(overlay);return overlay;
 }
 function chBagInfo(key){
  var info=CH_INFO[key];
