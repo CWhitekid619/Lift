@@ -2345,7 +2345,9 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 /* Trading-card anatomy: every reward card keeps the 5:7 card format (63 × 88 mm).
    Sizes use container units, so a card looks the same at every width. chFitCards()
    only shrinks the text when a long effect would not fit. */
-.chx-cards{display:grid;grid-template-columns:repeat(var(--offers),minmax(0,1fr));width:min(100%,calc(var(--offers) * 150px));gap:8px;flex-shrink:0}
+:root{--card-w:min(124px,calc((100vw - 44px) / 3))}
+/* One card size everywhere: always the width of one of three columns, whether a box holds 1, 2 or 3 cards. */
+.chx-cards{display:grid;grid-template-columns:repeat(var(--offers),var(--card-w));justify-content:center;width:auto;max-width:100%;gap:8px;flex-shrink:0}
 .ch-pack-card{display:block;width:100%;height:auto;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit}
 .ch-pack-card,.chc.big{container-type:inline-size}
 .chc.big{height:auto}
@@ -2377,7 +2379,7 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .chc-art .vtag,.chc.big .chc-art .vtag{top:4%;left:4%;font-size:max(7px,5.4cqw);padding:.35em .9em;letter-spacing:.12em}
 .ch-pack-card .chc-new{font-size:max(7px,5.6cqw);top:5cqw;right:-17cqw;padding:.25em 20cqw}
 .chc.big .chc-new{font-size:12px}
-.ch-wp-offer .chc.big{width:min(180px,46vw)}
+.ch-wp-offer .chc.big{width:var(--card-w)}
 .ch-wp-offer .chc.big .chc-front{position:absolute;min-height:0}
 .ch-wp-offer .chc.big .chc-f{padding:5cqw}
 .ch-wp-offer .chc.big .chc-rar{font-size:6.8cqw}.ch-wp-offer .chc.big .chc-eff{font-size:calc(9.4cqw * var(--fit))}
