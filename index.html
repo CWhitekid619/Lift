@@ -2274,7 +2274,7 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .rl-b.wo{border-color:var(--ac)}.rl-b small{color:var(--t2);font-weight:700}.rl-b.off{opacity:.45}.rl-b:active{transform:scale(.96)}
 .ch-dk.off{filter:grayscale(1) brightness(.45)}
 /* Jetziger Wert wachsender/zählender Karten (Corey 29.11.: „die Zahl muss rot sein“) */
-.fxb{font-size:.8em;font-weight:600;line-height:1.35}.fx-c{color:#3ba3ff;font-weight:800}.fx-m{color:#ff3b4f;font-weight:800}.fx-k{color:#ffb020;font-weight:800}.fx-cur{display:block;color:#8b8fa3;font-weight:500;font-size:.82em;margin-top:3px}
+.fxb{font-size:.8em;font-weight:600;line-height:1.35}.fx-c{color:#3ba3ff;font-weight:800}.fx-m{color:#ff3b4f;font-weight:800}.fx-k{color:#ffb020;font-weight:800}.fx-if{display:block;color:#c9cbe0;font-weight:600;font-size:.88em;margin-top:2px}.fx-cur{display:block;color:#8b8fa3;font-weight:500;font-size:.82em;margin-top:3px}
 .fx-now{color:#ff3b4f;font-weight:800;text-shadow:0 0 8px rgba(255,59,79,.45)}
 .ch-dk.deb{border:2px solid #ff3d5a;background:repeating-linear-gradient(135deg,#2a0d14 0 6px,#1a0a10 6px 12px);box-shadow:0 0 10px rgba(255,61,90,.45);cursor:pointer}
 .ch-dk.lk{font-size:16px;opacity:.6}
@@ -2591,31 +2591,31 @@ var CH_ALBUMB={b:'x2',t:'Grand Collector'}; // ganzes Album
 // x = Effekt: c+N Chips · m+N Mult · xN ×Mult · $N Münzen | if:Bedingung[:Wert] | per:Zähler[:Wert] | grow:Ereignis:Zuwachs | sp:Sonder[:Wert] | mehrere mit ;
 var CH_C=[
  {id:1,s:'bag',r:'c',e:'🏋️',n:'Barbell Rookie',f:'Hebt mehr Ausreden als Gewicht.',x:'c+10 grow:lh:10'},
- {id:2,s:'bag',r:'c',e:'🧂',n:'Chalk Dust',f:'Überall. Für immer.',x:'c+20 if:hv grow:hv:4'},
+ {id:2,s:'bag',r:'c',e:'🧂',n:'Chalk Dust',f:'Überall. Für immer.',x:'c+8 grow:hv:8'},
  {id:3,s:'fuel',r:'c',e:'🥤',n:'Forgotten Shaker',f:'Riecht seit Wochen nach Vanille.',x:'m+12 grow:snack:-1'},
  {id:4,s:'bag',r:'c',e:'🎽',n:'Sweatband',f:'Saugt Schweiß und Ehrgeiz.',x:'c+8 per:hot'},
- {id:5,s:'bag',r:'c',e:'🟫',n:'The Mat',f:'Hat mehr gesehen als dein Therapeut.',x:'c+15 if:bw grow:bw:5'},
- {id:6,s:'bag',r:'c',e:'🦔',n:'Spiky Ball',f:'Tut weh. Ist gut so.',x:'m+2 if:hard grow:hard:1'},
+ {id:5,s:'bag',r:'c',e:'🟫',n:'The Mat',f:'Hat mehr gesehen als dein Therapeut.',x:'c+10 grow:bw:10'},
+ {id:6,s:'bag',r:'c',e:'🦔',n:'Spiky Ball',f:'Tut weh. Ist gut so.',x:'m+2 grow:hard:2'},
  {id:7,s:'bag',r:'c',e:'🎾',n:'Peanut Ball',f:'Zwei Kugeln, ein Schmerz.',x:'c+8 per:wkG if:g:ruecken'},
- {id:8,s:'bag',r:'c',e:'🪝',n:'Pull-Up Bar',f:'Hängt rum. Wie du früher.',x:'m+2 if:st grow:st:1'},
- {id:9,s:'bag',r:'c',e:'🔩',n:'The 2.5 Plate',f:'Klein, aber entscheidet alles.',x:'c+2 grow:snack:2'},
+ {id:8,s:'bag',r:'c',e:'🪝',n:'Pull-Up Bar',f:'Hängt rum. Wie du früher.',x:'m+2 grow:st:2'},
+ {id:9,s:'bag',r:'c',e:'🔩',n:'The 2.5 Plate',f:'Klein, aber entscheidet alles.',x:'c+3 grow:snack:3'},
  {id:10,s:'fuel',r:'c',e:'🥚',n:'Raw Egg',f:'Roh? Nur in Filmen.',x:'sp:sell:1'},
  {id:11,s:'grind',r:'c',e:'😴',n:'Rest Day',f:'Muskeln wachsen in der Pause.',x:'x2 if:restd'},
- {id:12,s:'fuel',r:'c',e:'🍌',n:'Pre-Workout Banana',f:'Dein Kalium-Kumpel.',x:'m+6 if:first grow:day:2'},
+ {id:12,s:'fuel',r:'c',e:'🍌',n:'Pre-Workout Banana',f:'Dein Kalium-Kumpel.',x:'m+2 grow:day:2'},
  {id:13,s:'bag',r:'r',e:'🪞',n:'Mirror Selfie',f:'Pump-Beweis Nr. 47.',x:'sp:copyR'},
  {id:14,s:'bag',r:'c',e:'🎧',n:'Gym Playlist',f:'Song 3 macht +5 kg.',x:'x1.5 if:nthm:3'},
  {id:15,s:'bag',r:'c',e:'🧊',n:'Ice Pack',f:'Eine coole Sache.',x:'sp:heat:5'},
- {id:16,s:'bag',r:'c',e:'💧',n:'Water Bottle',f:'2 Liter. Mindestens.',x:'m+3 grow:day:1'},
+ {id:16,s:'bag',r:'c',e:'💧',n:'Water Bottle',f:'2 Liter. Mindestens.',x:'c+5 grow:snack:5'},
  {id:17,s:'elem',r:'r',e:'🌑',n:'Pump Shadow',f:'Erscheint nach dem dritten Satz.',x:'m+7 if:from:3'},
  {id:18,s:'crew',r:'r',e:'🤝',n:'The Spotter',f:'Nur zwei Finger. Ehrenwort.',x:'x1.5 if:hard'},
  {id:19,s:'order',r:'r',e:'🛡️',n:'Rusty Knight',f:'Rüstung aus alten Hantelscheiben.',x:'m+3 grow:goal:3'},
- {id:20,s:'forge',r:'r',e:'🗿',n:'Iron Golem',f:'80 % Eisen, 20 % Wut.',x:'m+4 if:lh grow:lh:1'},
- {id:21,s:'beast',r:'r',e:'🧌',n:'DOMS Troll',f:'Wohnt zwei Tage in deinen Beinen.',x:'m+4 if:leg grow:leg:2'},
+ {id:20,s:'forge',r:'r',e:'🗿',n:'Iron Golem',f:'80 % Eisen, 20 % Wut.',x:'m+2 grow:lh:2'},
+ {id:21,s:'beast',r:'r',e:'🧌',n:'DOMS Troll',f:'Wohnt zwei Tage in deinen Beinen.',x:'m+3 grow:leg:3'},
  {id:22,s:'beast',r:'r',e:'🐺',n:'Pull-Up Wolf',f:'Heult bei Wiederholung fünf.',x:'m+2 per:wkG if:g:ruecken'},
  {id:23,s:'beast',r:'r',e:'🦍',n:'Silverback',f:'Breit. Breiter. Gorilla.',x:'m+5 per:ante'},
  {id:24,s:'crew',r:'r',e:'🧪',n:'Protein Scientist',f:'Verwandelt Hähnchen in Bizeps.',x:'c+15 per:today'},
- {id:25,s:'beast',r:'r',e:'🐢',n:'Tempo Turtle',f:'Drei Sekunden runter. Immer.',x:'c+40 if:cold grow:cold:10'},
- {id:26,s:'beast',r:'r',e:'🦉',n:'Form Owl',f:'Sieht jeden Rundrücken.',x:'m+3 if:ok grow:ok:1'},
+ {id:25,s:'beast',r:'r',e:'🐢',n:'Tempo Turtle',f:'Drei Sekunden runter. Immer.',x:'c+20 grow:cold:20'},
+ {id:26,s:'beast',r:'r',e:'🦉',n:'Form Owl',f:'Sieht jeden Rundrücken.',x:'m+1 grow:ok:1'},
  {id:27,s:'grind',r:'r',e:'🔥',n:'Streak Flame',f:'Nicht ausgehen lassen.',x:'m+2 per:streak'},
  {id:28,s:'elem',r:'r',e:'❄️',n:'Frost Joker',f:'Rettet, was zu retten ist.',x:'m+3 per:frz'},
  {id:29,s:'beast',r:'e',e:'🐉',n:'Bicep Dragon',f:'Speit Pump statt Feuer.',x:'x2 if:arm'},
@@ -2630,16 +2630,16 @@ var CH_C=[
  {id:38,s:'legend',r:'l',e:'♾️',n:'The Endless Pump',f:'Er geht nie wieder weg.',x:'x1 grow:snack:0.05'},
  {id:39,s:'legend',r:'l',e:'👑',n:'Master of Gains',f:'Thront auf 200 kg Kreuzheben.',x:'c+50;x2'},
  {id:40,s:'legend',r:'l',e:'🌌',n:'The Unstoppable',f:'Montag? Kennt er nicht.',x:'x3 if:hot'},
- {id:41,s:'fuel',r:'c',e:'🍗',n:'Chicken & Rice',f:'Seit Jahren das gleiche Mittagessen.',x:'c+20 grow:day:10'},
- {id:42,s:'fuel',r:'c',e:'🥜',n:'Peanut Butter',f:'Ein Löffel. Okay, fünf.',x:'c+10 if:kh grow:kh:5'},
- {id:43,s:'fuel',r:'c',e:'☕',n:'Black Coffee',f:'Weckt dich, wenn du kalt startest.',x:'m+4 if:cold grow:cold:2'},
+ {id:41,s:'fuel',r:'c',e:'🍗',n:'Chicken & Rice',f:'Seit Jahren das gleiche Mittagessen.',x:'c+20 grow:day:20'},
+ {id:42,s:'fuel',r:'c',e:'🥜',n:'Peanut Butter',f:'Ein Löffel. Okay, fünf.',x:'c+10 grow:kh:10'},
+ {id:43,s:'fuel',r:'c',e:'☕',n:'Black Coffee',f:'Weckt dich, wenn du kalt startest.',x:'m+2 grow:cold:2'},
  {id:44,s:'fuel',r:'c',e:'🥛',n:'Midnight Casein',f:'Wachsen im Schlaf.',x:'m+2 grow:day:2'},
  {id:45,s:'fuel',r:'r',e:'🍕',n:'Cheat Meal',f:'Ein bisschen Sünde schadet nicht.',x:'x1.5 if:lt'},
- {id:46,s:'fuel',r:'r',e:'🥩',n:'Steak Night',f:'Medium rare. Wie deine Karten.',x:'c+30 if:hv grow:hv:5'},
+ {id:46,s:'fuel',r:'r',e:'🥩',n:'Steak Night',f:'Medium rare. Wie deine Karten.',x:'c+15 grow:hv:15'},
  {id:47,s:'fuel',r:'r',e:'🧃',n:'Electrolyte Pack',f:'Salz, Zucker, Ehrgeiz.',x:'m+3 per:hot'},
  {id:48,s:'fuel',r:'e',e:'🍯',n:'Golden Honey',f:'Süßer Treibstoff für lange Sätze.',x:'x2 if:hot3'},
  {id:49,s:'fuel',r:'l',e:'🍱',n:'Perfect Meal Prep',f:'Sonntag gekocht. Die ganze Woche stark.',x:'x0.3 per:today'},
- {id:50,s:'beast',r:'c',e:'🐂',n:'Raging Bull',f:'Sieht rot. Hebt schwer.',x:'m+2 if:hv grow:hv:1'},
+ {id:50,s:'beast',r:'c',e:'🐂',n:'Raging Bull',f:'Sieht rot. Hebt schwer.',x:'m+1 grow:hv:1'},
  {id:51,s:'beast',r:'c',e:'🐇',n:'Speed Rabbit',f:'Hoppelt von Satz zu Satz.',x:'m+2 per:hot'},
  {id:52,s:'beast',r:'c',e:'🐻',n:'Bear Hug',f:'Drückt alles. Auch dich.',x:'c+8 per:wkG if:g:brust'},
  {id:53,s:'beast',r:'r',e:'🦈',n:'Shark Mode',f:'Hört nie auf zu schwimmen.',x:'c+15 per:streak'},
@@ -2649,25 +2649,25 @@ var CH_C=[
  {id:57,s:'order',r:'c',e:'🐴',n:'War Horse',f:'Trägt Ritter und Hanteln.',x:'c+8 per:wkG if:leg'},
  {id:58,s:'order',r:'c',e:'🧱',n:'Shield Wall',f:'Zusammen stehen wir.',x:'c+20 per:ante'},
  {id:59,s:'order',r:'c',e:'🏰',n:'Castle Gate',f:'Bis hierhin und nicht weiter.',x:'c+15 if:nogoal grow:goal:10'},
- {id:60,s:'order',r:'r',e:'🪓',n:'Axe Captain',f:'Spaltet Hantelscheiben.',x:'m+5 if:hv grow:hv:2'},
+ {id:60,s:'order',r:'r',e:'🪓',n:'Axe Captain',f:'Spaltet Hantelscheiben.',x:'m+2 grow:hv:2'},
  {id:61,s:'order',r:'r',e:'🎖️',n:'Medal of Honor',f:'Für jede Muskelgruppe auf Gold.',x:'m+4 per:gold'},
  {id:62,s:'order',r:'r',e:'🗝️',n:'Armory Key',f:'Öffnet die beste Waffenkammer.',x:'sp:shop:1'},
  {id:63,s:'order',r:'e',e:'🖤',n:'Black Knight',f:'Kommt kalt und geht als Sieger.',x:'x2 if:cold'},
  {id:64,s:'order',r:'l',e:'⭕',n:'Round Table',f:'Jeden Tag ein Ritter mehr.',x:'x0.3 per:ante'},
  {id:65,s:'elem',r:'c',e:'🌡️',n:'Heat Wave',f:'Ab jetzt wird es warm.',x:'c+10 per:hot'},
- {id:66,s:'elem',r:'c',e:'💨',n:'Tailwind',f:'Rückenwind für leichte Tage.',x:'m+2 if:lt grow:lt:1'},
- {id:67,s:'elem',r:'c',e:'🌊',n:'Tidal Rush',f:'Flutet vergessene Muskeln.',x:'c+20 if:low grow:low:5'},
+ {id:66,s:'elem',r:'c',e:'💨',n:'Tailwind',f:'Rückenwind für leichte Tage.',x:'m+1 grow:lt:1'},
+ {id:67,s:'elem',r:'c',e:'🌊',n:'Tidal Rush',f:'Flutet vergessene Muskeln.',x:'c+10 grow:low:10'},
  {id:68,s:'elem',r:'c',e:'🪨',n:'Bedrock',f:'Hält. Und hält. Und hält.',x:'c+8 per:wkG if:g:bauch'},
- {id:69,s:'elem',r:'r',e:'🌪️',n:'Storm Surge',f:'Wird mit jeder Runde wilder.',x:'m+2 grow:hot3:1'},
+ {id:69,s:'elem',r:'r',e:'🌪️',n:'Storm Surge',f:'Wird mit jeder Runde wilder.',x:'m+2 grow:hot3:2'},
  {id:70,s:'elem',r:'r',e:'☀️',n:'Solar Flare',f:'Der erste Strahl ist der stärkste.',x:'c+70 if:first grow:goal:20'},
  {id:71,s:'elem',r:'l',e:'💥',n:'Supernova',f:'Wird jeden Tag heller.',x:'x1.5 grow:goal:0.3'},
- {id:72,s:'crew',r:'c',e:'📣',n:'The Coach',f:'Noch eine! Noch eine!',x:'c+15 if:ok grow:ok:5'},
+ {id:72,s:'crew',r:'c',e:'📣',n:'The Coach',f:'Noch eine! Noch eine!',x:'c+5 grow:ok:5'},
  {id:73,s:'crew',r:'c',e:'🤳',n:'Gym Influencer',f:'Filmt mehr, als er trainiert.',x:'$1 if:nthm:3'},
  {id:74,s:'crew',r:'c',e:'🧓',n:'Old Timer',f:'Trainiert seit 1982.',x:'c+2 per:lvl'},
  {id:75,s:'crew',r:'c',e:'🙋',n:'New Guy',f:'Probiert jedes Gerät einmal aus.',x:'c+15 per:gn'},
  {id:76,s:'crew',r:'c',e:'🧹',n:'The Cleaner',f:'Legt die Hanteln zurück. Als Einziger.',x:'$1 if:goal'},
  {id:77,s:'crew',r:'r',e:'🎙️',n:'Hype Man',f:'Lauter mit jedem Satz.',x:'m+3 per:today'},
- {id:78,s:'crew',r:'r',e:'🧔',n:'Gym Bro',f:'Jeder Tag ist Armtag.',x:'m+4 if:arm grow:arm:2'},
+ {id:78,s:'crew',r:'r',e:'🧔',n:'Gym Bro',f:'Jeder Tag ist Armtag.',x:'m+2 grow:arm:2'},
  {id:79,s:'crew',r:'r',e:'📋',n:'Personal Trainer',f:'Senkt die Latte. Nur kurz.',x:'sp:goal:15'},
  {id:80,s:'crew',r:'e',e:'🥇',n:'The Champion',f:'Gewinnt, auch wenn es nicht mehr nötig ist.',x:'x2 if:gold'},
  {id:81,s:'crew',r:'l',e:'🦸',n:'Gym Hero',f:'Jeder Tag Serie macht ihn stärker.',x:'x0.3 per:streak'},
@@ -2682,13 +2682,13 @@ var CH_C=[
  {id:90,s:'grind',r:'e',e:'🧱',n:'Brick by Brick',f:'Ein Stein nach dem anderen.',x:'m+2 grow:snack:2'},
  {id:91,s:'grind',r:'e',e:'💯',n:'Perfect Week',f:'Sieben von sieben.',x:'x2 if:stk:7'},
  {id:92,s:'forge',r:'c',e:'⚙️',n:'Gear Grinder',f:'Ein Zahnrad greift ins andere.',x:'c+2 per:runc'},
- {id:93,s:'forge',r:'c',e:'🔧',n:'Wrench',f:'Zieht jede Schraube nach.',x:'m+2 if:kh grow:kh:1'},
+ {id:93,s:'forge',r:'c',e:'🔧',n:'Wrench',f:'Zieht jede Schraube nach.',x:'m+1 grow:kh:1'},
  {id:94,s:'forge',r:'c',e:'🧲',n:'Magnet',f:'Zieht Münzen an.',x:'$1 if:hv'},
  {id:95,s:'forge',r:'c',e:'🔋',n:'Battery',f:'Volle Ladung. Noch.',x:'c+80 grow:snack:-5'},
  {id:96,s:'forge',r:'c',e:'⛓️',n:'Iron Chain',f:'Ein Glied hält das nächste.',x:'c+15 per:todayG'},
  {id:97,s:'forge',r:'r',e:'🤖',n:'Gym Bot',f:'Zählt alles. Vergisst nichts.',x:'m+1 per:runc'},
  {id:98,s:'forge',r:'r',e:'🦾',n:'Bionic Arm',f:'Upgrade abgeschlossen.',x:'x1.5 if:arm'},
- {id:99,s:'forge',r:'r',e:'🏗️',n:'Crane',f:'Hebt, was andere liegen lassen.',x:'c+30 if:lh grow:lh:10'},
+ {id:99,s:'forge',r:'r',e:'🏗️',n:'Crane',f:'Hebt, was andere liegen lassen.',x:'c+20 grow:lh:20'},
  {id:100,s:'forge',r:'e',e:'🛠️',n:'Master Smith',f:'Schmiedet die beste Karte nach.',x:'sp:copyF'},
  {id:101,s:'forge',r:'l',e:'🏭',n:'The Iron Forge',f:'Jeder schwere Satz härtet nach.',x:'x1.5 grow:hv:0.1'},
  {id:102,s:'muscle',r:'c',e:'🛢️',n:'Barrel Chest',f:'Breit wie ein Fass.',x:'m+2 per:wkG if:g:brust'},
@@ -2717,7 +2717,7 @@ var CH_C=[
  {id:124,s:'boss',r:'m',e:'🦥',n:'Sloth Crown',f:'Langsam, aber gewaltig.',x:'x3 if:cold'},
  {id:125,s:'boss',r:'m',e:'🎴',n:'Shuffle Ace',f:'Jede Karte zählt doppelt.',x:'r+1'},
  // Wiederholungen (Corey 01.12.: Red Seal, Mime, Blueprint – Karten sollen mehrfach zählen)
- {id:126,s:'loop',r:'c',e:'🔁',n:'Rep Echo',f:'Noch einer. Und noch einer.',x:'m+2 if:focus grow:focus:1'},
+ {id:126,s:'loop',r:'c',e:'🔁',n:'Rep Echo',f:'Noch einer. Und noch einer.',x:'m+2 grow:focus:2'},
  {id:127,s:'loop',r:'r',e:'📣',n:'Echo Coach',f:'Schwer? Gleich nochmal!',x:'r+1 if:hv'},
  {id:128,s:'loop',r:'r',e:'🎯',n:'Focus Fire',f:'Ein Ziel. Immer wieder.',x:'x1.3 if:focus'},
  {id:129,s:'loop',r:'e',e:'🦵',n:'Leg Day Loop',f:'Beine. Beine. Beine.',x:'r+1 if:leg'},
@@ -4347,7 +4347,7 @@ function chCondTxt(e){var a=e.a;switch(e.c){case 'g':case 'gs':return 'bei '+chG
 CH_CT.focus='bei Übungen deines Run-Fokus';
 var CH_PT={streak:'pro Tag Serie im Run',today:'pro Häppchen heute',todayG:'pro Häppchen dieser Muskelgruppe heute',hot:'pro Hitze-Stufe',coins:'pro 5 <i class="cn"></i>, die du hast (max. 10×)',deck:'pro belegtem Gym-Bag-Platz',albumN:'pro Karte im Album',
  album:'pro 10 Karten im Album',ante:'pro Session',runc:'pro Karte, die du in diesem Run gesehen hast',lvl:'pro Level',wkG:'pro Häppchen dieser Muskelgruppe diese Woche',gn:'pro Muskelgruppe, die du heute trainiert hast',gold:'pro Muskelgruppe auf Gold diese Woche',frz:'pro Joker ❄️'};
-var CH_GP={lh:'pro <b class="fx-k">Langhantel</b>-Übung'};
+var CH_GP={lh:'pro <b class="fx-k">Langhantel</b>-Übung',kh:'pro <b class="fx-k">Kurzhantel</b>-Übung',st:'pro Übung an der <b class="fx-k">Stange</b>',bw:'pro <b class="fx-k">Körpergewicht</b>-Übung',hv:'pro <b class="fx-k">schwerer</b> Übung',lt:'pro <b class="fx-k">normaler</b> Übung',leg:'pro Übung für <b class="fx-k">Beine</b> oder <b class="fx-k">Po</b>',arm:'pro Übung für <b class="fx-k">Bizeps</b> oder <b class="fx-k">Trizeps</b>',hard:'pro Druck auf <b class="fx-k">„Schwer“</b>',ok:'pro Druck auf <b class="fx-k">„Geschafft“</b>',easy:'pro Druck auf <b class="fx-k">„Leicht“</b>',cold:'pro <b class="fx-k">kaltem Start</b>',low:'pro Übung einer <b class="fx-k">schwachen</b> Muskelgruppe (unter 4 diese Woche)',focus:'pro Übung deines <b class="fx-k">Run-Fokus</b>',snack:'pro <b class="fx-k">Häppchen</b>',day:'pro <b class="fx-k">Tag</b>',goal:'pro besiegtem <b class="fx-k">Gegner</b>',hot3:'pro Mal <b class="fx-k">3× am Stück</b>'};
 var CH_GT={lh:'bei jeder Langhantel-Übung',kh:'bei jeder Kurzhantel-Übung',st:'bei jeder Übung an der Stange',bw:'bei jeder Übung mit Körpergewicht',lt:'bei jeder normalen Übung',leg:'bei jeder Übung für Beine oder Po',arm:'bei jeder Übung für Bizeps oder Trizeps',hard:'jedes Mal, wenn du „Schwer“ drückst',ok:'jedes Mal, wenn du „Geschafft“ drückst',cold:'bei jedem kalten Start',low:'bei jeder Muskelgruppe unter 4 diese Woche',focus:'bei jeder Übung deines Run-Fokus',snack:'nach jedem Häppchen',easy:'wenn du „Leicht“ drückst',hv:'bei jeder schweren Übung',goal:'wenn du einen Gegner besiegst',hot3:'wenn du 3× am Stück schaffst',day:'jeden Tag'};
 var CH_SPT={copyR:'Kopiert den Effekt der Karte rechts daneben.',copyF:'Kopiert den Effekt der Karte ganz links.',heat:'Die Hitze hält {a} Min. länger.',hg:'+{a} Sanduhr pro Häppchen.',
  shop:'Im Shop liegt {a} Karte mehr.',goal:'Alle Gegner-Ziele sind {a} % niedriger.',sell:'Ihr Verkaufswert steigt jeden Tag um {a} <i class="cn"></i>.'};
@@ -4366,10 +4366,10 @@ function chFxTxt(fx,d){
    if(d&&['streak','coins','deck','album','albumN','lvl','frz','gold','ante','runc'].indexOf(e.per)>=0){var n=chPerN(e,gx);s='<b class="fx-now">'+(e.t==='x'?'×'+chN(1+v*n)+' Mult':chValTxt(e.t,v*n))+'</b> ('+s+')';}}
   // Wachsende Karten: in der Gym Bag steht der jetzige Wert vorn, sonst was sie tun und womit sie starten
   else if(e.gev){var g=Math.abs(e.gby),amt=e.t==='x'?chN(g):e.t==='c'?chN(g)+' Chips':e.t==='m'?chN(g)+' Mult':chN(g)+' <i class="cn"></i>';
-   if(e.t==='x')return chValTxt('x',v)+'. Faktor +'+amt+' '+CH_GT[e.gev]+'.';
    // Balatro-Stil (Corey 05.12., wie Fortune Teller): Zuwachs mit farbiger Zahl, darunter klein (Aktuell +N)
-   if(!e.c&&e.gby>0&&CH_GP[e.gev]&&(e.t==='c'||e.t==='m')){var cl=e.t==='c'?'fx-c':'fx-m',un=e.t==='c'?'Chips':'Mult';
-    return '<span class="fxb"><b class="'+cl+'">+'+chN(e.gby)+'</b> '+un+' '+CH_GP[e.gev]+' <span class="fx-cur">(Aktuell <b class="'+cl+'">+'+chN(v)+'</b> '+un+')</span></span>';}
+   if(e.gby>0&&CH_GP[e.gev]&&(e.t==='c'||e.t==='m'||e.t==='x')){var cl=e.t==='c'?'fx-c':'fx-m',un=e.t==='c'?'Chips':'Mult',pf=e.t==='x'?'×':'+';
+    return '<span class="fxb"><b class="'+cl+'">+'+(e.t==='x'?'×':'')+chN(e.gby)+'</b> '+un+' '+CH_GP[e.gev]+(e.c?' <span class="fx-if">Zählt nur '+chCondTxt(e)+'.</span>':'')+' <span class="fx-cur">(Aktuell <b class="'+cl+'">'+pf+chN(v)+'</b> '+un+')</span></span>';}
+   if(e.t==='x')return chValTxt('x',v)+'. Faktor +'+amt+' '+CH_GT[e.gev]+'.';
    var grow=(e.gby<0?'Verliert ':(d?'Wächst um ':'Bekommt ')+(e.t==='x'?'':'+'))+amt+' '+CH_GT[e.gev]+(e.gby<0?', bei 0 ist sie weg':'');
    if(d)s='<b class="fx-now">'+chValTxt(e.t,v)+'</b>'+(e.c?' ('+chCondTxt(e)+')':'')+'. '+grow+'.';
    else s=grow+'. Startet mit '+chValTxt(e.t,v)+(e.c?' '+(e.c!==e.gev?'und zählt nur ':'')+chCondTxt(e):'')+'.';return s;}
@@ -4875,30 +4875,34 @@ if(prof&&document.getElementById('s-challenge').classList.contains('active'))rCh
   '#kdb .ki{display:flex;flex-direction:column;align-items:center;gap:4px}#kdb .ki .chc{animation:none}#kdb .ki .chc-front{animation:none!important}'+
   '#kdb .kn{font-size:12px;color:#9ca3af;text-align:center;max-width:220px}#kdb .kn b{color:#fff}#kdb .kc{font-family:monospace;font-size:11px;color:#6b7280}'+
   '#kdb .kx{position:fixed;top:12px;right:14px;z-index:6;background:#151528;border:1px solid #2a2a48;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}';
+ var KA=[['grow','📈 Sammler (wachsen)'],['decay','📉 Verbraucht sich'],['per','🔢 Pro Zähler'],['x','✖️ ×Mult'],['coin','🪙 Münzen'],['rep','🔁 Wiederholung'],['sp','✨ Spezial'],['flat','▫️ Fest / Bedingung']];
+ function kind(c){var e=c.fx;if(e.some(function(f){return f.gev&&f.gby>0;}))return 'grow';if(e.some(function(f){return f.gev&&f.gby<0;}))return 'decay';if(e.some(function(f){return f.per;}))return 'per';if(e.some(function(f){return f.sp;}))return 'sp';if(e.some(function(f){return f.t==='r';}))return 'rep';if(e.some(function(f){return f.t==='x';}))return 'x';if(e.some(function(f){return f.t==='$';}))return 'coin';return 'flat';}
  function show(){
   if(document.getElementById('kdb')||typeof CH_C==='undefined')return;
   var st=document.createElement('style');st.id='kdb-css';st.textContent=css;document.head.appendChild(st);
   var el=document.createElement('div');el.id='kdb';
   el.innerHTML='<button class="kx" type="button">✕ Zur App</button><h1>KARTEN-DATENBANK</h1><div class="kt">'+CH_C.length+' Karten, so wie sie im Spiel aussehen. Die Nummer (#) nennen, wenn du mir zu einer Karte was sagst.</div>'+
    '<div class="kf"><input type="search" placeholder="Suchen: Name, Effekt, #Nummer"><select data-k="s"><option value="">Alle Sets</option>'+
-   CH_SETS.map(function(S){return '<option value="'+S.k+'">'+S.e+' '+S.n+'</option>';}).join('')+'</select><select data-k="r"><option value="">Alle Seltenheiten</option>'+
+   CH_SETS.map(function(S){return '<option value="'+S.k+'">'+S.e+' '+S.n+'</option>';}).join('')+'</select><select data-k="a"><option value="">Alle Arten</option>'+KA.map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>';}).join('')+'</select><select data-k="r"><option value="">Alle Seltenheiten</option>'+
    CH_RK.split('').map(function(r){return '<option value="'+r+'">'+CH_RN[r]+'</option>';}).join('')+'</select></div><div class="kb"></div>';
   document.body.appendChild(el);
-  var q=el.querySelector('input'),fs=el.querySelector('[data-k=s]'),fr=el.querySelector('[data-k=r]'),box=el.querySelector('.kb');
+  var q=el.querySelector('input'),fs=el.querySelector('[data-k=s]'),fr=el.querySelector('[data-k=r]'),fa=el.querySelector('[data-k=a]'),box=el.querySelector('.kb');
   function txt(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent;}
   function draw(){
    var t=q.value.trim().toLowerCase(),id=/^#\d+$/.test(t)?+t.slice(1):0,h='';
-   CH_SETS.forEach(function(S){
-    if(fs.value&&fs.value!==S.k)return;
-    var l=CH_C.filter(function(c){return c.s===S.k&&(!fr.value||c.r===fr.value)&&(id?c.id===id:!t||String(c.id)===t||(c.n+' '+txt(chFxTxt(c.fx))+' '+c.f).toLowerCase().indexOf(t)>=0);})
+   // Art gewählt: alle Karten dieser Art nebeneinander, nicht nach Set getrennt
+   var G=fa.value?[{k:'*',e:'',n:(KA.filter(function(a){return a[0]===fa.value;})[0]||['',''])[1]}]:CH_SETS;
+   G.forEach(function(S){
+    if(fs.value&&S.k!=='*'&&fs.value!==S.k)return;
+    var l=CH_C.filter(function(c){return (S.k==='*'?(!fs.value||c.s===fs.value):c.s===S.k)&&(!fr.value||c.r===fr.value)&&(!fa.value||kind(c)===fa.value)&&(id?c.id===id:!t||String(c.id)===t||(c.n+' '+txt(chFxTxt(c.fx))+' '+c.f).toLowerCase().indexOf(t)>=0);})
      .sort(function(a,b){return CH_RK.indexOf(a.r)-CH_RK.indexOf(b.r)||a.id-b.id;});
     if(!l.length)return;
-    h+='<h2>'+S.e+' '+S.n.toUpperCase()+' · '+l.length+'</h2><div class="ks">Set-Bonus: '+txt(chFxTxt(S.fx))+'</div><div class="kg">'+
+    h+='<h2>'+S.e+' '+S.n.toUpperCase()+' · '+l.length+'</h2>'+(S.fx?'<div class="ks">Set-Bonus: '+txt(chFxTxt(S.fx))+'</div>':'')+'<div class="kg">'+
      l.map(function(c){return '<div class="ki">'+chBigCard(c)+'<div class="kn"><b>#'+c.id+'</b> · '+CH_RN[c.r]+' · '+CH_PRICE[c.r]+' Münzen</div><div class="kc">'+c.x+'</div></div>';}).join('')+'</div>';
    });
    box.innerHTML=h||'<div class="kt">Keine Karte gefunden.</div>';
   }
-  q.oninput=draw;fs.onchange=draw;fr.onchange=draw;
+  q.oninput=draw;fs.onchange=draw;fr.onchange=draw;fa.onchange=draw;
   el.querySelector('.kx').onclick=function(){history.replaceState(null,'',location.pathname+location.search);hide();};
   draw();
  }
