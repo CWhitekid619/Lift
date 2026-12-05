@@ -4844,6 +4844,48 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&doc
 if(prof&&document.getElementById('s-challenge').classList.contains('active'))rChallenge();
 </script>
 
+<script>/* Block 4: Karten-Datenbank (Corey 05.12.): index.html#karten zeigt alle Karten wie im Spiel, mit Nummer, Suche und Filter */
+(function(){
+ var css='#kdb{position:fixed;inset:0;z-index:9999;overflow:auto;background:#07070f;color:#fff;font-family:inherit;padding:16px 16px 60px}'+
+  '#kdb h1{font-family:Orbitron,monospace;font-size:22px;margin:0 0 4px;letter-spacing:2px}#kdb .kt{color:#9ca3af;font-size:13px;margin-bottom:12px}'+
+  '#kdb .kf{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:-16px;background:#07070f;padding:10px 0;z-index:5}'+
+  '#kdb input,#kdb select{width:auto;margin:0;background:#151528;color:#fff;border:1px solid #2a2a48;border-radius:10px;padding:9px 12px;font-size:15px}#kdb input{flex:1;min-width:180px}'+
+  '#kdb h2{font-family:Orbitron,monospace;font-size:15px;letter-spacing:2px;margin:22px 0 4px;color:#00f5ff}#kdb .ks{color:#9ca3af;font-size:12px;margin-bottom:10px}'+
+  '#kdb .kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 12px;justify-items:center}'+
+  '#kdb .ki{display:flex;flex-direction:column;align-items:center;gap:4px}#kdb .ki .chc{animation:none}#kdb .ki .chc-front{animation:none!important}'+
+  '#kdb .kn{font-size:12px;color:#9ca3af;text-align:center;max-width:220px}#kdb .kn b{color:#fff}#kdb .kc{font-family:monospace;font-size:11px;color:#6b7280}'+
+  '#kdb .kx{position:fixed;top:12px;right:14px;z-index:6;background:#151528;border:1px solid #2a2a48;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}';
+ function show(){
+  if(document.getElementById('kdb')||typeof CH_C==='undefined')return;
+  var st=document.createElement('style');st.id='kdb-css';st.textContent=css;document.head.appendChild(st);
+  var el=document.createElement('div');el.id='kdb';
+  el.innerHTML='<button class="kx" type="button">✕ Zur App</button><h1>KARTEN-DATENBANK</h1><div class="kt">'+CH_C.length+' Karten, so wie sie im Spiel aussehen. Die Nummer (#) nennen, wenn du mir zu einer Karte was sagst.</div>'+
+   '<div class="kf"><input type="search" placeholder="Suchen: Name, Effekt, #Nummer"><select data-k="s"><option value="">Alle Sets</option>'+
+   CH_SETS.map(function(S){return '<option value="'+S.k+'">'+S.e+' '+S.n+'</option>';}).join('')+'</select><select data-k="r"><option value="">Alle Seltenheiten</option>'+
+   CH_RK.split('').map(function(r){return '<option value="'+r+'">'+CH_RN[r]+'</option>';}).join('')+'</select></div><div class="kb"></div>';
+  document.body.appendChild(el);
+  var q=el.querySelector('input'),fs=el.querySelector('[data-k=s]'),fr=el.querySelector('[data-k=r]'),box=el.querySelector('.kb');
+  function txt(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent;}
+  function draw(){
+   var t=q.value.trim().toLowerCase(),id=/^#\d+$/.test(t)?+t.slice(1):0,h='';
+   CH_SETS.forEach(function(S){
+    if(fs.value&&fs.value!==S.k)return;
+    var l=CH_C.filter(function(c){return c.s===S.k&&(!fr.value||c.r===fr.value)&&(id?c.id===id:!t||String(c.id)===t||(c.n+' '+txt(chFxTxt(c.fx))+' '+c.f).toLowerCase().indexOf(t)>=0);})
+     .sort(function(a,b){return CH_RK.indexOf(a.r)-CH_RK.indexOf(b.r)||a.id-b.id;});
+    if(!l.length)return;
+    h+='<h2>'+S.e+' '+S.n.toUpperCase()+' · '+l.length+'</h2><div class="ks">Set-Bonus: '+txt(chFxTxt(S.fx))+'</div><div class="kg">'+
+     l.map(function(c){return '<div class="ki">'+chBigCard(c)+'<div class="kn"><b>#'+c.id+'</b> · '+CH_RN[c.r]+' · '+CH_PRICE[c.r]+' Münzen</div><div class="kc">'+c.x+'</div></div>';}).join('')+'</div>';
+   });
+   box.innerHTML=h||'<div class="kt">Keine Karte gefunden.</div>';
+  }
+  q.oninput=draw;fs.onchange=draw;fr.onchange=draw;
+  el.querySelector('.kx').onclick=function(){history.replaceState(null,'',location.pathname+location.search);hide();};
+  draw();
+ }
+ function hide(){var e=document.getElementById('kdb');if(e)e.remove();var c=document.getElementById('kdb-css');if(c)c.remove();}
+ function check(){if(location.hash==='#karten')show();else hide();}
+ addEventListener('hashchange',check);check();
+})();</script>
 <script>/* Block 3: PWA – Service Worker (offline, schneller Start) */if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
 </body>
 </html>
