@@ -3172,7 +3172,7 @@ function chFoeGoal(s,f,bk,lg){var b=chSesBase(s)*CH_FOEF[f]*CH_LIGA[lg||0].g;if(
 function chFoeNow(){chRunInit();var R=ch.run;return chFoeGoal(R.ses,R.foe,R.bk,R.liga);}
 function chFoeName(f,bk){return f===2&&bk&&CH_BOSS[bk]?CH_BOSS[bk].n:CH_FOE[f].n;}
 function chFoeE(f,bk){return f===2&&bk&&CH_BOSS[bk]?CH_BOSS[bk].e:CH_FOE[f].e;}
-function chMode(){return ((ch.run&&ch.run.liga)||0)>=1?'B':'A';} // Bronze: einzeln nachlegen (A) · ab Silver: 3 vorab festlegen (B)
+function chMode(){return 'A';} // Corey 09.12.: in allen Ligen einzeln nachlegen (A). Modus B (3 vorab festlegen) aus, Code bleibt.
 function chRunBk(R){var c=R.bc=R.bc||{},pool=(R.ses%CH_FINN===0?CH_BOSSF:CH_BOSSR).filter(function(k){return chBossMs(k)<=R.ses;}),mn=Math.min.apply(null,pool.map(function(k){return c[k]||0;})),f=pool.filter(function(k){return (c[k]||0)===mn&&k!==R.bk;});if(!f.length)f=pool.filter(function(k){return k!==R.bk;});if(!f.length)f=pool;var k=f[Math.floor(Math.random()*f.length)];c[k]=(c[k]||0)+1;return k;}
 function chRunDef(n,lg){var R={v:6,n:n||1,liga:lg||0,start:chToday(),life:CH_LIFE,ses:1,foe:0,fp:0,tries:0,pick:null,pts:0,best:0,won:0,focus:null,seal:{},got:0,vou:{},scout:0,off:Math.floor(Math.random()*CH_BOSSK.length),shopOpen:false,shopB:false,ask:[],rec:{}};R.bk=chRunBk(R);return R;}
 function chRunInit(){if(!ch.run||ch.run.v!==6)chRunNew(null,'update');if(!ch.run.seal)ch.run.seal={};if(!ch.run.ask)ch.run.ask=[];if(!ch.run.rec)ch.run.rec={};if(!ch.run.bc){ch.run.bc={};(ch.run.bu||[ch.run.bk]).forEach(function(k){ch.run.bc[k]=1;});}}
