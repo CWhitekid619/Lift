@@ -1735,6 +1735,11 @@ init();
 .ch-now>*{position:relative;z-index:1}
 .ch-now.hv::before{background:conic-gradient(from 0deg,transparent 0 70%,#ff7a00 80%,transparent 90%)}
 .ch-now-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ch-nr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.ch-bv2{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:#9fd8ff;white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+.ch-bv2 small{font-size:10px;color:var(--t2)}.ch-bv2 .k{font-size:11px;color:#ff6b8a}
+.ch-top{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ch-top .ch-heat{position:static;flex:1;margin:0}.ch-top .ch-stk{margin-left:auto}
 .ch-chip-g{cursor:pointer;display:inline-block}.ch-gmenu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0;padding:8px;background:#12122a;border:1px solid rgba(0,245,255,.35);border-radius:14px;max-width:340px}
 .ch-gmenu button{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#1b1b38;color:#fff;border:1px solid #2a2a48;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;font-weight:700;text-align:left;min-height:40px}
 .ch-gmenu button.on{border-color:var(--ac);color:var(--ac)}.ch-gmenu small{color:#8b8fa3;font-weight:600}
@@ -4103,9 +4108,8 @@ function rChallenge(){
  var pct=Math.round(lv.cur/lv.need*100);
  var h='<div class="ch-wrap">';
  // Corey 09.12.: Level, Titel und XP nur auf der Fortschrittsseite, oben bleibt die Flamme
- h+='<div class="ch-head" style="justify-content:flex-end">';
+ h+='<div class="ch-top">'+chHeatHtml(); // Corey 09.12.: Hitze-Balken und Flamme in einer Reihe
  h+='<div class="ch-stk" onclick="chInfo(\'flamme\')" style="cursor:pointer"><div class="ch-flame'+(!ch.streak?' off':ch.streakDay===t?'':' wait')+'">🔥</div>'+ch.streak+'<div class="ch-frz">'+(ch.streak===1?'TAG':'TAGE')+'</div></div></div>';
- h+=chHeatHtml();
  chDeckDay();var sc=chScDay(),R=ch.run,goal=chFoeNow(),F=CH_FOE[R.foe],near=R.fp>=goal*.8;
  // Gegner-Kasten (v6): Session, Gegner, Herzen, Versuche, Balken
  h+='<div class="ch-foe f'+R.foe+(near?' near':'')+'" style="--fc:'+F.c+'" onclick="chInfo(\'run\')"><div class="r"><span class="fe">'+chFoeE(R.foe,R.bk)+'</span><div class="fn"><small>SESSION '+R.ses+(chFoeName(R.foe,R.bk)===F.n?'':' · '+(R.foe===2&&CH_BOSS[R.bk].fin?'FINISHER':F.n.toUpperCase()))+'</small><b>'+chFoeName(R.foe,R.bk)+'</b></div>'+
@@ -4121,9 +4125,11 @@ function rChallenge(){
   h+='</div><button class="btn bp bf'+(chPickSel.length===need?'':' off')+'" onclick="chPickGo()">⚔️ Kampf starten ('+chPickSel.length+'/'+need+')</button><div class="ch-rept">Die anderen Häppchen bleiben offen. Alle 7 müssen heute noch gemacht werden.</div></div>';
  }
  if(cur){  var p=CH_PM[cur.ex],L=chLoad(cur.ex),G=CH_GM[cur.g],idx=q.items.filter(function(i){return !i.rep;}).indexOf(cur);
-  var PF=chPflicht();h+='<div class="ch-now'+(p.hv?' hv':'')+'"><div class="ch-now-top"><span class="ch-jetzt">JETZT</span><span class="ch-cnt">'+(cur.rep?'🔁 NOCHMAL':cur.bonus?'⭐ ZUSATZ':'HÄPPCHEN '+PF.k+'/'+q.n)+'</span></div>';
-  var gsw=cur.bonus&&!cur.rep; // Gruppe wählen nur bei Zusatz-Häppchen (Corey 07.12.); Pflicht-Häppchen: Gruppe steht fest, Fokus steuert
-  h+='<span class="ch-chip'+(gsw?' ch-chip-g':'')+'"'+(gsw?' onclick="chGrpMenu(this)"':'')+'>'+G.i+' '+G.n+' · '+chN(c[cur.g])+'/'+chGoldOf(cur.g)+(gsw?' ▾':'')+'</span><div class="ch-bv">'+chBaseTxt(cur)+'</div>';
+  var PF=chPflicht(),gsw=cur.bonus&&!cur.rep,BB=chBase(cur); // Gruppe wählen nur bei Zusatz-Häppchen (Corey 07.12.); Pflicht-Häppchen: Gruppe steht fest, Fokus steuert
+  // Corey 09.12.: kein „JETZT“, Gruppe ohne Wochenzähler, Grundwert groß rechts unter dem Häppchen-Zähler
+  h+='<div class="ch-now'+(p.hv?' hv':'')+'"><div class="ch-now-top"><span class="ch-chip'+(gsw?' ch-chip-g':'')+'"'+(gsw?' onclick="chGrpMenu(this)"':'')+'>'+G.i+' '+G.n+(gsw?' ▾':'')+'</span>'+
+   '<div class="ch-nr"><span class="ch-cnt">'+(cur.rep?'🔁 NOCHMAL':cur.bonus?'⭐ ZUSATZ':'HÄPPCHEN '+PF.k+'/'+q.n)+'</span>'+
+   '<div class="ch-bv2"><small>Lv.'+BB.lv+'</small> '+chBig(BB.chips)+' × '+chN(BB.mult)+(BB.K>1?'<span class="k">🔁 '+BB.K+'× '+BB.sy+'</span>':'')+'</div></div></div>';
   h+='<div class="ch-ex" style="margin-top:8px">'+p.n+' <a class="ch-gq" href="'+chGoogle(p.n)+'" target="_blank" rel="noopener" title="Auf Google ansehen">🔍</a></div><div class="ch-big">'+chTargetHtml(p,L)+'</div>';
   if(!cur.rep)h+='<div class="ch-xr'+(cur.xr?' on':'')+'" onclick="chXr()">💥 '+(cur.xr?'✓ ':'')+'+'+chXrN(p,L)+(p.u==='s'?' Sek.':'')+' extra <span>🔁</span></div>';
   if(p.hv&&chHeat()===0)h+='<div class="ch-warm'+(cur.wu?' on':'')+'" onclick="chWu()">'+(cur.wu?'✓ ':'')+'🔥 Aufwärmen: 8× '+String(chRound(p,L.w*.5)).replace('.',',')+' kg <span>×1,2</span></div>';
