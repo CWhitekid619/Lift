@@ -1770,7 +1770,8 @@ init();
 .ch-cen .ch-big{font-size:38px;text-align:center;background:linear-gradient(135deg,#7dfcff,#00ff9f);-webkit-background-clip:text}
 .ch-xw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px}.ch-xw .ch-xr,.ch-xw .ch-warm{margin:0;display:block;font-size:11.5px;padding:6px 10px;border-radius:999px;white-space:nowrap}
 .ch-min{text-align:center}.ch-tapd{cursor:pointer;padding:6px 0 2px}.ch-min .ch-ex{font-size:27px;margin:0 0 6px}.ch-min .ch-cnt{margin-bottom:4px}
-.ch-inf{font-style:normal;font-size:13px;opacity:.3;vertical-align:middle}
+.ch-tgl{font-size:11px;color:#5d6180;margin-top:2px;line-height:1}.ch-exd{animation:chExd .22s ease-out}.ch-exd .ed-ls{margin:8px 0 4px}
+@keyframes chExd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .ch-on{margin-top:6px;font-size:11.5px;font-weight:700;color:#ffb066}
 .ed-ls{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;text-align:left}.ed-ls>div{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#141428;border:1px solid #2a2a44;font-size:13px;color:var(--t2)}.ed-ls b{color:#fff}.ed-ls .ch-bv2{font-size:15px;color:#9fd8ff}.ed-ls .ch-chip small{opacity:.7;font-size:10px}
 .ed-g{display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--t2);text-decoration:none}
@@ -3299,20 +3300,21 @@ function chFocusSet(g,chg){
  if(chg){if(ch.coins<CH_FOCP){toast('Zu wenig Münzen');chSnd('bad');return;}ch.coins-=CH_FOCP;if(ch.shop)ch.shop.foc=1;}
  chRlog('focus',{from:ch.run.focus||'',g:g,chg:chg?1:0,c1:ch.coins});ch.run.focus=g;if(ch.q&&!ch.q.items.some(function(i){return i.done;})){ch.q=null;chEnsureDay();}chSave();toast('🎯 Fokus: '+CH_GM[g].n);
  if(chg)chShop(1);else chCloseX();}function chXrN(p,L){return Math.max(2,Math.round(L.r/3));}
-// Details zur aktuellen Übung (Corey 09.12.): Häppchen, Gruppe + Woche, Grundwert, Extra, Aufwärmen, Google
-function chExDet(re){
- if(!re&&chBusy())return;var cur=chCurItem();if(!cur)return;var q=ch.q,p=CH_PM[cur.ex],L=chLoad(cur.ex),G=CH_GM[cur.g],BB=chBase(cur),PF=chPflicht(),c=chWeekCounts(),gsw=cur.bonus&&!cur.rep;
+// Details zur aktuellen Übung (Corey 09.12.): klappen in der Karte auf. Häppchen, Gruppe + Woche, Grundwert, Extra, Aufwärmen
+var chExOpen=false;
+function chExTog(e){if(e&&e.target.closest('a'))return;chExOpen=!chExOpen;chSnd('tick');rChallenge();}
+function chExDetHtml(cur){
+ var q=ch.q,p=CH_PM[cur.ex],L=chLoad(cur.ex),G=CH_GM[cur.g],BB=chBase(cur),PF=chPflicht(),c=chWeekCounts(),gsw=cur.bonus&&!cur.rep;
  var h='<div class="ed-ls"><div><span>'+(cur.rep?'🔁 Nochmal':cur.bonus?'⭐ Zusatz':'Häppchen')+'</span><b>'+(cur.rep||cur.bonus?'':PF.k+'/'+q.n)+'</b></div>'+
   '<div><span class="ch-chip'+(gsw?' ch-chip-g':'')+'"'+(gsw?' onclick="chGrpMenu(this)"':'')+'><small>Lv.'+BB.lv+'</small> '+G.i+' '+G.n+(gsw?' ▾':'')+'</span><b>'+chN(Math.floor(c[cur.g]||0))+'/'+chGoldOf(cur.g)+' Woche</b></div>'+
   '<div><span>Grundwert</span><b class="ch-bv2">'+chBig(BB.chips)+' × '+chN(BB.mult)+(BB.K>1?'<span class="k">🔁 '+BB.K+'×</span>':'')+'</b></div></div><div class="ch-xw">';
- if(!cur.rep)h+='<div class="ch-xr'+(cur.xr?' on':'')+'" onclick="chXr(1)">💥 '+(cur.xr?'✓ ':'')+'+'+chXrN(p,L)+(p.u==='s'?' Sek.':'')+' extra <span>🔁</span></div>';
- if(p.hv&&chHeat()===0)h+='<div class="ch-warm'+(cur.wu?' on':'')+'" onclick="chWu(1)">'+(cur.wu?'✓ ':'')+'🔥 Aufwärmen 8×'+String(chRound(p,L.w*.5)).replace('.',',')+' <span>×1,2</span></div>';
- h+='</div><a class="ed-g" href="'+chGoogle(p.n)+'" target="_blank" rel="noopener">🔍 Auf Google ansehen</a>';
- chPop(p.n,h);
+ if(!cur.rep)h+='<div class="ch-xr'+(cur.xr?' on':'')+'" onclick="chXr()">💥 '+(cur.xr?'✓ ':'')+'+'+chXrN(p,L)+(p.u==='s'?' Sek.':'')+' extra <span>🔁</span></div>';
+ if(p.hv&&chHeat()===0)h+='<div class="ch-warm'+(cur.wu?' on':'')+'" onclick="chWu()">'+(cur.wu?'✓ ':'')+'🔥 Aufwärmen 8×'+String(chRound(p,L.w*.5)).replace('.',',')+' <span>×1,2</span></div>';
+ return h+'</div>';
 }
-function chXr(pop){var it=chCurItem();if(!it)return;it.xr=!it.xr;chSave();chSnd('tick');if(pop)chCloseX();if(!chFirst('wdh',rChallenge)){rChallenge();if(pop)chExDet(1);}}
+function chXr(){var it=chCurItem();if(!it)return;it.xr=!it.xr;chSave();chSnd('tick');if(!chFirst('wdh',rChallenge))rChallenge();}
 // Aufwärmsatz abhaken (Corey 01.12.: „irgendwas Kleines“, nur bei schweren Übungen, wenn kalt)
-function chWu(pop){var it=chCurItem();if(!it)return;it.wu=!it.wu;chSave();chSnd('tick');rChallenge();if(pop)chExDet(1);}
+function chWu(){var it=chCurItem();if(!it)return;it.wu=!it.wu;chSave();chSnd('tick');rChallenge();}
 // Aktuelle Übung, die den Gegner angreift. B: nur aus der Auswahl; solange Pflicht-Häppchen offen sind und nichts gewählt ist → null (erst wählen).
 function chCurItem(){if(!ch.q)return null;var its=ch.q.items,i;chQIds();
  for(i=0;i<its.length;i++)if(its[i].rep&&!its[i].done)return its[i];
@@ -4086,7 +4088,7 @@ function chGrpMenu(chip){
  var it=chCurItem();if(!it||it.rep)return;var c=chWeekCounts(),m=document.createElement('div');m.className='ch-gmenu';
  m.innerHTML=CH_G.map(function(g){return '<button type="button" class="'+(g.k===it.g?'on':'')+'" data-g="'+g.k+'">'+g.i+' '+g.n+'<small>'+chN(c[g.k])+'/'+chGoldOf(g.k)+'</small></button>';}).join('');
  chip.insertAdjacentElement('afterend',m);
- m.onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;m.remove();chSetGrp(b.dataset.g);if(document.querySelector('#chx .ed-ls'))chExDet(1);};
+ m.onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;m.remove();chSetGrp(b.dataset.g);};
  setTimeout(function(){document.addEventListener('click',function off(e){if(!m.contains(e.target)&&e.target!==chip){m.remove();}document.removeEventListener('click',off,true);},true);},0);
  chHaptic();
 }
@@ -4165,11 +4167,11 @@ function rChallenge(){
  }
  if(cur){  var p=CH_PM[cur.ex],L=chLoad(cur.ex),G=CH_GM[cur.g],idx=q.items.filter(function(i){return !i.rep;}).indexOf(cur);
   var PF=chPflicht(),gsw=cur.bonus&&!cur.rep,BB=chBase(cur); // Gruppe wählen nur bei Zusatz-Häppchen (Corey 07.12.); Pflicht-Häppchen: Gruppe steht fest, Fokus steuert
-  // Corey 09.12. (4): Karte minimal, nur Übung + Ziel. Antippen öffnet die Details (chExDet).
+  // Corey 09.12. (5): Karte minimal, nur Übung + 🔍 + Ziel. Antippen klappt die Details in der Karte auf (kein Popup).
   var openN=q.items.filter(function(x){return !x.done&&!x.rep;}).length,swp=!modeB&&!cur.bonus&&!cur.rep&&openN>1;
   h+='<div class="ch-now ch-cen ch-min'+(p.hv?' hv':'')+'"'+(swp?' data-sw="1"':'')+'>'+(swp?'<span class="ch-ar l" onclick="chLater(-1)">‹</span><span class="ch-ar r" onclick="chLater(1)">›</span>':'')+
-   '<div class="ch-tapd" onclick="chExDet()">'+(cur.rep?'<div class="ch-cnt">🔁 NOCHMAL</div>':cur.bonus?'<div class="ch-cnt">⭐ ZUSATZ</div>':'')+'<div class="ch-ex">'+p.n+' <i class="ch-inf">ⓘ</i></div><div class="ch-big">'+chTargetHtml(p,L)+'</div>'+
-   ((cur.xr||cur.wu)?'<div class="ch-on">'+(cur.xr?'💥 +'+chXrN(p,L)+' extra':'')+(cur.xr&&cur.wu?' · ':'')+(cur.wu?'🔥 Aufwärmen':'')+'</div>':'')+'</div>';
+   '<div class="ch-tapd" onclick="chExTog(event)">'+(cur.rep?'<div class="ch-cnt">🔁 NOCHMAL</div>':cur.bonus?'<div class="ch-cnt">⭐ ZUSATZ</div>':'')+'<div class="ch-ex">'+p.n+' <a class="ch-gq" href="'+chGoogle(p.n)+'" target="_blank" rel="noopener" title="Auf Google ansehen">🔍</a></div><div class="ch-big">'+chTargetHtml(p,L)+'</div>'+
+   (!chExOpen&&(cur.xr||cur.wu)?'<div class="ch-on">'+(cur.xr?'💥 +'+chXrN(p,L)+' extra':'')+(cur.xr&&cur.wu?' · ':'')+(cur.wu?'🔥 Aufwärmen':'')+'</div>':'')+'<div class="ch-tgl">'+(chExOpen?'▴':'▾')+'</div></div>'+(chExOpen?'<div class="ch-exd">'+chExDetHtml(cur)+'</div>':'');
   h+='<div class="ch-btns"><button class="ch-b ch-hard" onclick="chDone(\'schwer\',event)">😮‍💨<span>Schwer</span></button><button class="ch-b ch-go" onclick="chDone(\'passt\',event)">✓ GESCHAFFT</button><button class="ch-b ch-easy" onclick="chDone(\'leicht\',event)">😎<span>Leicht</span></button></div>';
   var rl=chRepLast(),pk=modeB&&chPick();h+=cur.rep?'<div class="ch-rept">Zählt nicht als Häppchen, greift aber an</div><div class="ch-links"><span onclick="chRepNo()">✕ Doch nicht</span></div></div>':'<div class="ch-links"><span onclick="chSwap()">🔀 Andere Übung</span>'+(rl?'<span onclick="chRepeat()">🔁 Nochmal</span>':'')+'</div>'+(pk?'<div class="ch-rept">⚔️ Kampf: '+pk.ids.map(function(id){var it=chItem(id);return it?'<span class="'+(it.done?'d':it===cur?'c':'')+'">'+CH_GM[it.g].i+'</span>':'';}).join(' ')+'</div>':'')+'</div>';
  } else if(!(modeB&&openP.length)) {
