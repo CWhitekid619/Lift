@@ -1874,8 +1874,7 @@ init();
 body.lean .tab[data-s="heute"],body.lean .tab[data-s="pläne"]{display:none}
 body.lean .tab[data-s="fortschritt"]{order:1}body.lean .tab-ch{order:2}body.lean .tab[data-s="einstellungen"]{order:3}
 .chx-info2{z-index:1;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.cn::before{content:'🪙';font-style:normal}
-.cn-old{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.15em;font-style:normal;background:radial-gradient(circle at 34% 30%,#fffbd0 0,#ffe14a 28%,#ffb800 62%,#c77d00 100%);box-shadow:inset 0 0 0 .09em #d08a00,inset 0 0 0 .2em rgba(255,240,150,.55),0 0 .3em rgba(255,196,0,.55)}
+.cn{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.15em;font-style:normal;background:radial-gradient(circle at 34% 30%,#fffbd0 0,#ffe14a 28%,#ffb800 62%,#c77d00 100%);box-shadow:inset 0 0 0 .09em #d08a00,inset 0 0 0 .2em rgba(255,240,150,.55),0 0 .3em rgba(255,196,0,.55)}
 .dk-cw{position:relative;z-index:2}
 .dk-sell{position:absolute;top:-12px;right:-14px;z-index:3;display:flex;align-items:center;gap:4px;padding:6px 10px 6px 7px;border-radius:999px;border:2px solid #ffc400;background:#2a1f00;color:#ffd84a;font-family:'Orbitron',monospace;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 0 12px rgba(255,196,0,.55)}
 .dk-sell .cn{font-size:18px}.dk-sell.ask{background:#ffc400;color:#1a1200;font-family:inherit;font-size:12px}
@@ -3939,7 +3938,7 @@ function chScoreShow(it,R,I,deck){
  var F=I.fo,h='<div class="chs-box">';
  // Gegner und Ziel stehen oben, die Leiste füllt sich mit dem Ergebnis (Corey 04.12.)
  if(F){var pv0=Math.max(0,F.fp-R.pts),pw=Math.min(100,pv0/F.goal*100);
-  h+='<div class="chs-foe" id="chs-foe"><div class="chs-foe-h"><span>'+chFoeE(F.foe,F.bk)+' '+chFoeName(F.foe,F.bk)+'</span><span class="chs-foe-t">Versuch '+F.tries+'/'+chTries()+'</span></div>'+
+  h+='<div class="chs-foe" id="chs-foe"><div class="chs-foe-h"><span>'+chFoeE(F.foe,F.bk)+' '+chFoeName(F.foe,F.bk)+'</span></div>'+
    '<div class="chs-foe-bar"><div class="pv" style="width:'+pw+'%"></div><div class="fl" id="chs-ff" style="width:'+pw+'%"></div></div>'+
    '<div class="chs-foe-v"><span><b id="chs-fv">'+chBig(pv0)+'</b> / '+chBig(F.goal)+'</span><span>Ziel</span></div></div>';}
  h+='<div class="chs-ex">'+it.ex+'</div><div class="chs-cm"><div class="chs-c"><small>CHIPS</small><b id="chs-c">0</b></div><div class="chs-x">×</div><div class="chs-m"><small>MULT</small><b id="chs-m">0</b></div></div><div class="chs-lab" id="chs-lab">&nbsp;</div>';
@@ -3979,7 +3978,7 @@ function chScoreShow(it,R,I,deck){
     if(F.win)s+='<div class="chs-hit">'+(F.foe===2?'👑 ':'⚔️ ')+chFoeName(F.foe,F.bk).toUpperCase()+' BESIEGT · SHOP OFFEN</div>';
     else if(F.dead)s+='<div class="chs-hit bad">💀 RUN VORBEI</div>';
     else if(F.lose)s+='<div class="chs-hit bad">💔 −1 ❤️ · NEUER ANLAUF</div>';
-    else s+='<div class="chs-left">Noch '+(chTries()-F.tries)+(chTries()-F.tries===1?' Versuch':' Versuche')+' für <b>'+chBig(F.goal-F.fp)+'</b></div>';}
+    else s+='<div class="chs-left">Noch <b>'+chBig(F.goal-F.fp)+'</b></div>';} // Corey 09.12.: keine Versuch-Anzeige
    if(!(F&&F.win)&&I.rec)s+='<div class="chs-hit">🏆 NEUER REKORD</div>';
    // Rechnung ohne Knopf (Corey 28.11.): Karte oder Chips×Mult antippen klappt sie auf
    s+='<div class="chs-rl" id="chs-rl" hidden>'+rechnung()+'</div><button type="button" class="chs-note" onclick="chNote(event)">📝 Notiz</button>';
@@ -4103,16 +4102,16 @@ function rChallenge(){
  var dn=q.items.filter(function(i){return i.done&&!i.rep;}).length,cur=chCurItem(),dc=chDayCount(t);
  var pct=Math.round(lv.cur/lv.need*100);
  var h='<div class="ch-wrap">';
- h+='<div class="ch-head"><div class="ch-lv"><small>LEVEL</small><b>'+lv.L+'</b></div><div class="ch-hm"><div class="ch-title" onclick="chInfo(\'sets\')">'+chTitle(lv.L)+(ch.ttl?'<span class="ch-ttl">'+ch.ttl+'</span>':'')+'</div>';
- h+='<div class="ch-xpbar"><div class="ch-xpfill" id="ch-xpf" data-w="'+pct+'"></div></div><div class="ch-xptx">'+lv.cur+' / '+lv.need+' XP'+(ch.boost>Date.now()?' · <span style="color:#ffc400">⚡ Boost '+Math.ceil((ch.boost-Date.now())/60000)+' Min</span>':'')+'</div></div>';
+ // Corey 09.12.: Level, Titel und XP nur auf der Fortschrittsseite, oben bleibt die Flamme
+ h+='<div class="ch-head" style="justify-content:flex-end">';
  h+='<div class="ch-stk" onclick="chInfo(\'flamme\')" style="cursor:pointer"><div class="ch-flame'+(!ch.streak?' off':ch.streakDay===t?'':' wait')+'">🔥</div>'+ch.streak+'<div class="ch-frz">'+(ch.streak===1?'TAG':'TAGE')+'</div></div></div>';
  h+=chHeatHtml();
  chDeckDay();var sc=chScDay(),R=ch.run,goal=chFoeNow(),F=CH_FOE[R.foe],near=R.fp>=goal*.8;
  // Gegner-Kasten (v6): Session, Gegner, Herzen, Versuche, Balken
- h+='<div class="ch-foe f'+R.foe+(near?' near':'')+'" style="--fc:'+F.c+'" onclick="chInfo(\'run\')"><div class="r"><span class="fe">'+chFoeE(R.foe,R.bk)+'</span><div class="fn"><small>SESSION '+R.ses+' · '+(R.foe===2&&CH_BOSS[R.bk].fin?'FINISHER':F.n.toUpperCase())+'</small><b>'+chFoeName(R.foe,R.bk)+'</b></div>'+
-  '<div class="fh">'+[0,1,2].map(function(i){return '<i class="'+(i<R.life?'on':'')+'">'+(i<R.life?'❤️':'🖤')+'</i>';}).join('')+'</div><span class="co" onclick="event.stopPropagation();chInfo(\'muenzen\')"><i class="cn"></i> '+ch.coins+'</span></div>'+
+ h+='<div class="ch-foe f'+R.foe+(near?' near':'')+'" style="--fc:'+F.c+'" onclick="chInfo(\'run\')"><div class="r"><span class="fe">'+chFoeE(R.foe,R.bk)+'</span><div class="fn"><small>SESSION '+R.ses+(chFoeName(R.foe,R.bk)===F.n?'':' · '+(R.foe===2&&CH_BOSS[R.bk].fin?'FINISHER':F.n.toUpperCase()))+'</small><b>'+chFoeName(R.foe,R.bk)+'</b></div>'+
+  '<span class="co" onclick="event.stopPropagation();chInfo(\'muenzen\')"><i class="cn"></i> '+ch.coins+'</span></div>'+
   (R.foe===2?'<div class="fm">'+CH_BOSS[R.bk].d+'</div>':'')+
-  '<div class="ch-gbar"><div id="ch-gfill" data-w="'+Math.min(100,R.fp/goal*100)+'"></div></div><div class="ft"><span class="tr">'+[0,1,2].slice(0,chTries()).map(function(i){return '<i class="'+(i<R.tries?'u':'')+'"></i>';}).join('')+' Versuch '+Math.min(chTries(),R.tries+1)+'/'+chTries()+' · Tag '+(chRunDays()+1)+'</span><span class="v">'+chBig(R.fp)+' / '+chBig(goal)+'</span></div></div>';
+  '<div class="ch-gbar"><div id="ch-gfill" data-w="'+Math.min(100,R.fp/goal*100)+'"></div></div><div class="ft"><div class="fh">'+[0,1,2].map(function(i){return '<i class="'+(i<R.life?'on':'')+'">'+(i<R.life?'❤️':'🖤')+'</i>';}).join('')+'</div><span class="v">'+chBig(goal)+'</span></div></div>';
  var openP=chOpenP(),modeB=chMode()==='B';
  if(!cur&&modeB&&openP.length){
   // B: vor dem Kampf Übungen festlegen
@@ -4163,9 +4162,7 @@ function rChallenge(){
   h+='<div class="ch-golink" onclick="chGoTab(\'fortschritt\')">📈 Rekorde <span>→</span></div>';
  h+='</div>';
  el.innerHTML=h;chPopG=null;chObs(el);
- var xf=document.getElementById('ch-xpf');
- var start=chPrevXp!=null&&chPrevXp.L===lv.L?chPrevXp.p:0;xf.style.transition='none';xf.style.width=start+'%';
- requestAnimationFrame(function(){requestAnimationFrame(function(){xf.style.transition='';xf.style.width=pct+'%';el.querySelectorAll('.ch-gf,#ch-gfill').forEach(function(b){b.style.width=b.dataset.w+'%';});});});
+ requestAnimationFrame(function(){requestAnimationFrame(function(){el.querySelectorAll('.ch-gf,#ch-gfill').forEach(function(b){b.style.width=b.dataset.w+'%';});});});
  chPrevXp={L:lv.L,p:pct};
  chBagBind(el,ch.deck,rChallenge);
  if(ch.pendingChest&&!chBX&&!chBusy())chResumeChest();
