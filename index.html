@@ -3231,11 +3231,13 @@ function chEnsureDay(){
 // ══ Run v6 (Corey 03.12.): endloser Run. Session = Rookie · Gym Rat · Bodybuilder. 3 Versuche pro Gegner, 3 ❤️, Reset nur bei 0 ❤️ ══
 // Basis-Ziel pro Session (danach ×CH_SESX pro Session). Gegner: ×1 / ×1,5 / ×2 wie Small/Big/Boss Blind, dazu Liga.
 // B2 (09.12.): ab Session 2 Balatros Ante-Tabelle (White Stake, balatrowiki.org), danach Endlos wie Balatro (110k, 560k, 7,2 Mio., ~300 Mio.). Geprüft mit simulation/sim-v7.js.
+var CH_ROOK1=24;
 var CH_SES=[60,800,2000,5000,11000,20000,35000,50000,110000,560000,7200000],CH_SESX=40,CH_FOEF=[1,1.5,2],CH_TRIES=3,CH_LIFE=3,CH_DAYN=7,CH_RUNC=5,CH_FOCP=6;
 var CH_FOE=[{n:'Rookie',e:'🧢',c:'#3bff8f',rw:3},{n:'Gym Rat',e:'🐀',c:'#00f5ff',rw:4},{n:'Bodybuilder',e:'💪',c:'#ff2d55',rw:5}];
 function chSesBase(s){return s<=CH_SES.length?CH_SES[s-1]:CH_SES[CH_SES.length-1]*Math.pow(CH_SESX,s-CH_SES.length);}
 function chRnd2(b){var r=b<1000?10:Math.pow(10,Math.floor(Math.log10(b))-1);return Math.round(b/r)*r;}
-function chFoeGoal(s,f,bk,lg){var b=chSesBase(s)*CH_FOEF[f]*CH_LIGA[lg||0].g;if(f===2&&bk==='wall')b*=1.5;if(f===2&&bk==='universe')b*=2;b*=1-Math.min(50,chSp('goal'))/100;return Math.max(10,chRnd2(b));}
+// Corey 10.12.: 1. Rookie = 1 leichte Übung mit 💥 Extra (12 Chips × 2 = 24), wie der erste Small Blind bei Balatro ohne Joker
+function chFoeGoal(s,f,bk,lg){var b=(s===1&&f===0?CH_ROOK1:chSesBase(s)*CH_FOEF[f])*CH_LIGA[lg||0].g;if(f===2&&bk==='wall')b*=1.5;if(f===2&&bk==='universe')b*=2;b*=1-Math.min(50,chSp('goal'))/100;return Math.max(10,chRnd2(b));}
 function chFoeNow(){chRunInit();var R=ch.run;return chFoeGoal(R.ses,R.foe,R.bk,R.liga);}
 function chFoeName(f,bk){return f===2&&bk&&CH_BOSS[bk]?CH_BOSS[bk].n:CH_FOE[f].n;}
 function chFoeE(f,bk){return f===2&&bk&&CH_BOSS[bk]?CH_BOSS[bk].e:CH_FOE[f].e;}
