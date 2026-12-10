@@ -4944,7 +4944,7 @@ function chGoalMoment(ev){
  var nx=R?chFoeE(R.foe,R.bk)+' '+chFoeName(R.foe,R.bk)+' · 🎯 '+chBig(chFoeNow()):'';
  x.innerHTML='<div class="chx-rays" style="--c:'+CH_FOE[ev.foe].c+'"></div><div class="gm-a">SESSION '+ev.ses+'</div><div class="gm-b">'+chFoeE(ev.foe,ev.bk)+' '+chFoeName(ev.foe,ev.bk).toUpperCase()+'<br>BESIEGT</div><div class="gm-s">'+chBig(ev.p)+' / '+chBig(ev.goal)+'</div>'
   +'<div class="gm-door"><span class="gm-shop">🛒</span><span class="gm-l"></span><span class="gm-r"></span></div><div class="gm-t">Der Shop ist offen!</div>'
-  +'<div class="chx-ex"><div style="animation-delay:.9s">+'+ev.c+' <i class="cn"></i>'+(ev.left?' (davon +'+ev.left+' für '+ev.left+' übrige ❤️)':'')+(ev.i?' · +'+ev.i+' Zinsen':'')+(bb?' · '+CH_BOX[ev.ses>=5?'boss':'silber'].n:'')+'</div></div>'
+  +'<div class="chx-ex"><div style="animation-delay:.9s">+'+(ev.c+(ev.i||0))+' <i class="cn"></i>'+(ev.left||ev.i||bb?'<br><small style="opacity:.8">'+[ev.left?Array(ev.left+1).join('❤️')+' +'+ev.left:'',ev.i?'+'+ev.i+' Zinsen':'',bb?CH_BOX[ev.ses>=5?'boss':'silber'].n:''].filter(Boolean).join(' · ')+'</small>':'')+'</div></div>'
   +(nx?'<div class="gm-nx">Als Nächstes: '+nx+'</div>':'')
   +'<div class="chx-btns"><button class="btn bp bf gm-go" onclick="chGoalShop()">🛒 Shop betreten</button><button class="btn bs bf" onclick="chCloseX()">Später</button></div>';
  chSnd('leg');vib([80,40,80,40,200]);chConfetti(['#ffc400','#fff1a8','#ff2d55','#fff'],220);
