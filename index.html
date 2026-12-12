@@ -1734,7 +1734,7 @@ init();
 .ch-now>*{position:relative;z-index:1}
 .ch-now.hv::before{background:conic-gradient(from 0deg,transparent 0 70%,#ff7a00 80%,transparent 90%)}
 .ch-now-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.ch-chip-g{cursor:pointer;display:inline-block}.ch-gmenu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0;padding:8px;background:#12122a;border:1px solid rgba(0,245,255,.35);border-radius:14px;max-width:340px}
+.ch-chip-g{cursor:pointer;display:inline-block;position:relative}.ch-gsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.ch-gmenu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0;padding:8px;background:#12122a;border:1px solid rgba(0,245,255,.35);border-radius:14px;max-width:340px}
 .ch-gmenu button{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#1b1b38;color:#fff;border:1px solid #2a2a48;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;font-weight:700;text-align:left;min-height:40px}
 .ch-gmenu button.on{border-color:var(--ac);color:var(--ac)}.ch-gmenu small{color:#8b8fa3;font-weight:600}
 .ch-chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.35);color:var(--ac)}
@@ -3925,15 +3925,8 @@ function chShowUndo(){
  document.body.appendChild(d);chUndoT=setTimeout(function(){d.remove();chUndoSnap=null;},6000);
 }
 // Muskelgruppe wechseln (Corey 05.12.): Tipp auf den Chip unter JETZT öffnet ein kleines Menü, die Übung kommt dann aus der gewählten Gruppe
-function chGrpMenu(chip){
- var old=document.querySelector('.ch-gmenu');if(old){old.remove();return;}
- var it=chCurItem();if(!it||it.rep)return;var c=chWeekCounts(),m=document.createElement('div');m.className='ch-gmenu';
- m.innerHTML=CH_G.map(function(g){return '<button type="button" class="'+(g.k===it.g?'on':'')+'" data-g="'+g.k+'">'+g.i+' '+g.n+'<small>'+chN(c[g.k])+'/'+chGoldOf(g.k)+'</small></button>';}).join('');
- chip.insertAdjacentElement('afterend',m);
- m.onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;m.remove();chSetGrp(b.dataset.g);};
- setTimeout(function(){document.addEventListener('click',function off(e){if(!m.contains(e.target)&&e.target!==chip){m.remove();}document.removeEventListener('click',off,true);},true);},0);
- chHaptic();
-}
+// Muskelgruppe wechseln (Corey 12.12.): normales Dropdown (unsichtbares <select> über dem Chip)
+function chGrpSel(cur,c){return '<select class="ch-gsel" onchange="chSetGrp(this.value)">'+CH_G.map(function(g){return '<option value="'+g.k+'"'+(g.k===cur?' selected':'')+'>'+g.i+' '+g.n+' '+chN(c[g.k])+'/'+chGoldOf(g.k)+'</option>';}).join('')+'</select>';}
 function chSetGrp(g){var it=chCurItem();if(!it||it.rep||!CH_GM[g])return;if(g===it.g){chSwap();return;}
  var used=ch.q.items.map(function(i){return i.ex;});it.g=g;it.ex=chPickEx(g,false,used);delete it.wu;delete it.xr;chSave();rChallenge();chSnd('flip');}
 function chSwap(){var it=chCurItem();if(!it)return;var used=ch.q.items.map(function(i){return i.ex;});it.ex=chPickEx(it.g,false,used);delete it.wu;chSave();rChallenge();chSnd('flip');}
@@ -3997,7 +3990,7 @@ function rChallenge(){
  }
  if(cur){  var p=CH_PM[cur.ex],L=chLoad(cur.ex),G=CH_GM[cur.g],idx=q.items.filter(function(i){return !i.rep;}).indexOf(cur);
   var PF=chPflicht();h+='<div class="ch-now'+(p.hv?' hv':'')+'"><div class="ch-now-top"><span class="ch-jetzt">JETZT</span><span class="ch-cnt">'+(cur.rep?'🔁 NOCHMAL':cur.bonus?'⭐ ZUSATZ':'HÄPPCHEN '+PF.k+'/'+q.n)+'</span></div>';
-  h+='<span class="ch-chip'+(cur.rep?'':' ch-chip-g')+'"'+(cur.rep?'':' onclick="chGrpMenu(this)"')+'>'+G.i+' '+G.n+' · '+chN(c[cur.g])+'/'+chGoldOf(cur.g)+(cur.rep?'':' ▾')+'</span>';
+  h+='<span class="ch-chip'+(cur.rep?'':' ch-chip-g')+'">'+G.i+' '+G.n+' · '+chN(c[cur.g])+'/'+chGoldOf(cur.g)+(cur.rep?'':' ▾'+chGrpSel(cur.g,c))+'</span>';
   h+='<div class="ch-ex" style="margin-top:8px">'+p.n+' <a class="ch-gq" href="'+chGoogle(p.n)+'" target="_blank" rel="noopener" title="Auf Google ansehen">🔍</a></div><div class="ch-big">'+chTargetHtml(p,L)+'</div>';
   if(!cur.rep)h+='<div class="ch-xr'+(cur.xr?' on':'')+'" onclick="chXr()">💥 '+(cur.xr?'✓ ':'')+'+'+chXrN(p,L)+(p.u==='s'?' Sek.':'')+' extra <span>🔁</span></div>';
   if(p.hv&&chHeat()===0)h+='<div class="ch-warm'+(cur.wu?' on':'')+'" onclick="chWu()">'+(cur.wu?'✓ ':'')+'🔥 Aufwärmen: 8× '+String(chRound(p,L.w*.5)).replace('.',',')+' kg <span>×1,2</span></div>';
@@ -4660,7 +4653,12 @@ function chCoUse(k){var CO=CH_CO[k];
  if(k==='seal'){var sg=chSnacksToday().slice(-1)[0].g;chRunInit();ch.run.seal[sg]=(ch.run.seal[sg]||0)+1;return '🔴 '+CH_GM[sg].n+' zählt bis zum nächsten Bodybuilder doppelt';}
  return '';}
 // Planet-/Coach-Pack: 1 von 3 wählen. Steht in ch.pk, damit es Neuladen übersteht.
-function chPkMake(t){var ks=Object.keys(t==='pplanet'?CH_PL:CH_CO),o=[];while(o.length<3&&o.length<ks.length){var k=chRnd(ks);if(o.indexOf(k)<0)o.push(k);}ch.pk={t:t,o:o};}
+// Zweites Pack im selben Shop zeigt andere Karten als das erste (Corey 12.12.); Coach-Karten, die gerade gehen, zuerst
+function chPkMake(t){var all=Object.keys(t==='pplanet'?CH_PL:CH_CO),S2=ch.shop,seen=S2&&S2.pkSeen&&S2.pkSeen[t]||[],o=[];
+ var ks=all.filter(function(k){return seen.indexOf(k)<0;});if(ks.length<3)ks=all.slice();
+ if(t==='pcoach'){var ok=ks.filter(chCoOk);if(ok.length>=3)ks=ok;}
+ while(o.length<3&&o.length<ks.length){var k=chRnd(ks);if(o.indexOf(k)<0)o.push(k);}
+ if(S2){S2.pkSeen=S2.pkSeen||{};S2.pkSeen[t]=seen.concat(o);}ch.pk={t:t,o:o};}
 function chPkShow(){var P=ch.pk;if(!P)return;var B=CH_PK[P.t],x=document.getElementById('chx');x.className='chx';x.style.justifyContent='';
  var col=P.t==='pplanet'?'#7ab8ff':'#ff9ad5';
  var h='<div class="chx-rays" style="--c:'+col+'"></div><div class="chx-name" style="color:'+col+'">'+B.e+' '+B.n+'</div><div class="pk-l">';
