@@ -33,7 +33,8 @@ function i18nNum(o){return o.replace(/(\d)\.(\d{3})(?!\d)/g,'$1\u0001$2').replac
  ['alert','confirm','prompt'].forEach(function(f){var o=window[f];window[f]=function(msg,def){return o.call(window,tr(String(msg==null?'':msg)),def);};});
  document.addEventListener('DOMContentLoaded',function(){walk(document.body);document.title=tr(document.title);});
 })();
-</script>
+</script>
+
 
 
 
@@ -2299,7 +2300,7 @@ html.ch-hid *,html.ch-hid *::before,html.ch-hid *::after,.ch-off,.ch-off *,.ch-o
 .ch-dk.off{filter:grayscale(1) brightness(.45)}
 /* Jetziger Wert wachsender/zählender Karten (Corey 29.11.: „die Zahl muss rot sein“) */
 .fxb{font-size:.8em;font-weight:600;line-height:1.35}.fx-c{color:#3ba3ff;font-weight:800}.fx-m{color:#ff3b4f;font-weight:800}.fx-k{color:#ffb020;font-weight:800}.fx-if{display:block;color:#c9cbe0;font-weight:600;font-size:.88em;margin-top:2px}.fx-cur{display:block;color:#8b8fa3;font-weight:500;font-size:.82em;margin-top:3px}
-.fx-now{color:#ff3b4f;font-weight:800;text-shadow:0 0 8px rgba(255,59,79,.45)}
+.fx-now{color:#ff3b4f;font-weight:800;text-shadow:0 0 8px rgba(255,59,79,.45)}.fx-now.fx-nc{color:#3ba3ff;text-shadow:0 0 8px rgba(59,163,255,.45)}
 .ch-dk.deb{border:2px solid #ff3d5a;background:repeating-linear-gradient(135deg,#2a0d14 0 6px,#1a0a10 6px 12px);box-shadow:0 0 10px rgba(255,61,90,.45);cursor:pointer}
 .ch-dk.lk{font-size:16px;opacity:.6}
 .dk-b{position:absolute;top:-6px;left:-4px;font-style:normal;font-size:8px;font-weight:900;background:#000;border:1px solid #444;border-radius:6px;padding:1px 3px;z-index:4}
@@ -3255,7 +3256,8 @@ var CH_FOE=[{n:'Rookie',e:'🧢',c:'#3bff8f',rw:3},{n:'Gym Rat',e:'🐀',c:'#00f
 function chSesBase(s){return s<=CH_SES.length?CH_SES[s-1]:CH_SES[CH_SES.length-1]*Math.pow(CH_SESX,s-CH_SES.length);}
 function chRnd2(b){var r=b<1000?10:Math.pow(10,Math.floor(Math.log10(b))-1);return Math.round(b/r)*r;}
 // Corey 10.12.: 1. Rookie = 1 leichte Übung mit 💥 Extra (12 Chips × 2 = 24), wie der erste Small Blind bei Balatro ohne Joker
-function chFoeGoal(s,f,bk,lg){var b=(s===1&&f===0?CH_ROOK1:chSesBase(s)*CH_FOEF[f])*CH_LIGA[lg||0].g;if(f===2&&bk==='wall')b*=1.5;if(f===2&&bk==='universe')b*=2;b*=1-Math.min(50,chSp('goal'))/100;return Math.max(10,chRnd2(b));}
+// Corey 19.12.: 3× die schwächste Übung ohne Extra (3×12) muss den 1. Rookie immer schlagen. Darum dort kein Liga-Faktor (wie Balatro: Ante 1 ist in jedem Stake gleich).
+function chFoeGoal(s,f,bk,lg){var b=s===1&&f===0?CH_ROOK1:chSesBase(s)*CH_FOEF[f]*CH_LIGA[lg||0].g;if(f===2&&bk==='wall')b*=1.5;if(f===2&&bk==='universe')b*=2;b*=1-Math.min(50,chSp('goal'))/100;return Math.max(10,chRnd2(b));}
 function chFoeNow(){chRunInit();var R=ch.run;return chFoeGoal(R.ses,R.foe,R.bk,R.liga);}
 function chFoeName(f,bk){return f===2&&bk&&CH_BOSS[bk]?CH_BOSS[bk].n:CH_FOE[f].n;}
 function chFoeE(f,bk){return f===2&&bk&&CH_BOSS[bk]?CH_BOSS[bk].e:CH_FOE[f].e;}
@@ -4621,7 +4623,7 @@ var CH_SPT={copyR:'Kopiert den Effekt der Karte rechts daneben.',copyF:'Kopiert 
  shop:'Im Shop liegt {a} Karte mehr.',goal:'Alle Gegner-Ziele sind {a} % niedriger.',sell:'Ihr Verkaufswert steigt jeden Tag um {a} <i class="cn"></i>.'};
 function chCardFx(c,d){return chFxTxt(c.fx,d);}
 function chFxTxt(fx,d){
- var gx={ses:(ch.run&&ch.run.ses)||1,dow:chDow(chToday()),runc:(ch.run&&ch.run.got)||0,streak:chRunStk(),coins:ch.coins,deckN:ch.deck.length,album:chAlbumN(),L:chLvl(ch.xp).L,frz:ch.freezes,rn:chRunCounts().n,won:(ch.run&&ch.run.won)||0};
+ var gx={ses:(ch.run&&ch.run.ses)||1,dow:chDow(chToday()),runc:(ch.run&&ch.run.got)||0,streak:chRunStk(),coins:ch.coins,deckN:ch.deck.length,album:chAlbumN(),L:chLvl(ch.xp).L,frz:ch.freezes,rn:chRunCounts().n,won:(ch.run&&ch.run.won)||0,hot:chHotOff()?0:chHotN()};
  if(fx.length>1&&fx[0].c==='left'&&fx.every(function(e){return e.c==='left'&&!e.per&&!e.gev;})){
   return 'Ganz links: '+fx.map(function(e){return chValTxt(e.t,e.v);}).join(' und ')+'.';
  }
@@ -4631,7 +4633,7 @@ function chFxTxt(fx,d){
   if(e.per){var pt=e.per==='gday'?'pro Häppchen heute für '+chGN(e.pa):e.per==='wkG'&&e.c==='g'?'pro Häppchen '+chGN(e.a):e.per==='wkG'&&e.c==='leg'?'pro Häppchen Beine oder Po':CH_PT[e.per];
    s=(e.t==='x'?'×Mult +'+chN(v):chValTxt(e.t,v))+' '+pt;
    // Im Deck (d gesetzt): Wert vorn, ohne „Aktuell“ (Corey 28.11.)
-   if(d&&['streak','coins','deck','album','albumN','lvl','frz','rn','won','ante','runc'].indexOf(e.per)>=0){var n=chPerN(e,gx);s='<b class="fx-now">'+(e.t==='x'?'×'+chN(1+v*n)+' Mult':chValTxt(e.t,v*n))+'</b> ('+s+')';}}
+   if(d&&['streak','coins','deck','album','albumN','lvl','frz','rn','won','ante','runc','hot'].indexOf(e.per)>=0){var n=chPerN(e,gx);s='<b class="fx-now'+(e.t==='c'?' fx-nc':'')+'">'+(e.t==='x'?'×'+chN(1+v*n)+' Mult':chValTxt(e.t,v*n))+'</b> ('+s+')';}}
   // Wachsende Karten: in der Gym Bag steht der jetzige Wert vorn, sonst was sie tun und womit sie starten
   else if(e.gev){var g=Math.abs(e.gby),amt=e.t==='x'?chN(g):e.t==='c'?chN(g)+' Chips':e.t==='m'?chN(g)+' Mult':chN(g)+' <i class="cn"></i>';
    // Balatro-Stil (Corey 05.12., wie Fortune Teller): Zuwachs mit farbiger Zahl, darunter klein (Aktuell +N)
@@ -4639,7 +4641,7 @@ function chFxTxt(fx,d){
     return '<span class="fxb"><b class="'+cl+'">+'+(e.t==='x'?'×':'')+chN(e.gby)+'</b> '+un+' '+CH_GP[e.gev]+(e.c?' <span class="fx-if">Zählt nur '+chCondTxt(e)+'.</span>':'')+' <span class="fx-cur">(Aktuell <b class="'+cl+'">'+pf+chN(v)+'</b> '+un+')</span></span>';}
    if(e.t==='x')return chValTxt('x',v)+'. Faktor +'+amt+' '+CH_GT[e.gev]+'.';
    var grow=(e.gby<0?'Verliert ':(d?'Wächst um ':'Bekommt ')+(e.t==='x'?'':'+'))+amt+' '+CH_GT[e.gev]+(e.gby<0?', bei 0 ist sie weg':'');
-   if(d)s='<b class="fx-now">'+chValTxt(e.t,v)+'</b>'+(e.c?' ('+chCondTxt(e)+')':'')+'. '+grow+'.';
+   if(d)s='<b class="fx-now'+(e.t==='c'?' fx-nc':'')+'">'+chValTxt(e.t,v)+'</b>'+(e.c?' ('+chCondTxt(e)+')':'')+'. '+grow+'.';
    else s=grow+'. Startet mit '+chValTxt(e.t,v)+(e.c?' '+(e.c!==e.gev?'und zählt nur ':'')+chCondTxt(e):'')+'.';return s;}
   else s=chValTxt(e.t,v);
   if(e.c&&!(e.per==='wkG'&&(e.c==='g'||e.c==='leg')))s+=' '+chCondTxt(e);
