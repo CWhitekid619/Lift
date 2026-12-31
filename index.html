@@ -2888,7 +2888,7 @@ var CH_BOX={
  silber:{n:'SILVER CHEST',c:'#cfd8ea',e:'🎁',cards:2,odds:[.6,.32,.07,.01],fz:.1,xh:.3,bo:.08,co:.4},
  gold:{n:'GOLD CHEST',c:'#ffc400',e:'🎁',cards:3,odds:[.45,.4,.13,.02],fz:.15,xh:.35,bo:.12,co:.5},
  legend:{n:'LEGENDARY CHEST',c:'#ff3df2',e:'💎',cards:3,odds:[0,.45,.42,.13],fz:.3,xh:.5,bo:.2,co:.6,vb:2},
- boss:{n:'BOSS CHEST',c:'#ff2d55',e:'🏆',cards:3,odds:[0,.4,.45,.15],fz:.3,xh:.6,bo:.3,co:1,vb:3,my:.35}};
+ boss:{n:'BOSS CHEST',c:'#ff2d55',e:'🏆',cards:3,odds:[0,.4,.525,.075],fz:.3,xh:.6,bo:.3,co:1,vb:3,my:.35}};
 CH_SETS.forEach(function(S2){S2.fx=chParse(S2.b);});CH_ALBUMB.fx=chParse(CH_ALBUMB.b);
 var CH_PITY=75;
 // Einweg-Gegenstände im Shop
@@ -4892,9 +4892,10 @@ function chShopCards(){
  slots.forEach(function(k){if(k==='j')return;var g2=0,o;do{o=k==='pl'?{pl:chRnd(Object.keys(CH_PL)),sold:false}:{co:chRnd(Object.keys(CH_CO)),sold:false};}while(g2++<20&&extra.some(function(e){return (o.pl&&e.pl===o.pl)||(o.co&&e.co===o.co);}));extra.push(o);});
  var jk=chShopJokers(nj),ji=0,ei=0;return slots.map(function(k){return k==='j'?jk[ji++]:extra[ei++];}).filter(Boolean);
 }
+// Legendary seit 31.12.2026 halb so oft (B24, Corey): Shop 1 %, mit Scout 2,5 %, Boss Chest 7,5 % pro Karte. Der Rest wird Epic. Geprüft mit simulation/sim-v8.js.
 function chShopJokers(n){
  var out=[],guard=0;
- while(out.length<n&&guard++<60){var r=Math.random(),sc=ch.run&&ch.run.scout,rar=sc?(r<.05?'l':r<.20?'e':r<.60?'r':'c'):(r<.02?'l':r<.10?'e':r<.38?'r':'c');
+ while(out.length<n&&guard++<60){var r=Math.random(),sc=ch.run&&ch.run.scout,rar=sc?(r<.025?'l':r<.20?'e':r<.60?'r':'c'):(r<.01?'l':r<.10?'e':r<.38?'r':'c');
   var w=[];CH_C.forEach(function(c){if(c.r!==rar||out.indexOf(c.id)>=0||chInDeck(c.id))return;var k=ch.cards[c.id]?3:1;for(var i=0;i<k;i++)w.push(c.id);});
   if(w.length)out.push(chRnd(w));}
  return out.map(function(id){return {id:id,sold:false,v:chRollVar()};});
