@@ -46,9 +46,10 @@ function i18nNum(o){return o.replace(/(\d)\.(\d{3})(?!\d)/g,'$1\u0001$2').replac
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LIFT">
 <meta name="theme-color" content="#06060a">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./lift-25-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./lift-25-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./lift-25-192.png">
 <title>LIFT</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -390,7 +391,7 @@ input::placeholder{color:var(--t3)}
 @media(prefers-reduced-motion:reduce){.ch-wrap *,.chs-box *,.chx-mc,.chx-mc *{animation:none!important;transition:none!important}}
 
 </style>
-<meta name="application-version" content="Lift 2.4">
+<meta name="application-version" content="Lift 2.5">
 </head>
 <body>
 
@@ -474,10 +475,10 @@ input::placeholder{color:var(--t3)}
 <!-- ONBOARDING -->
 <div id="ob" class="ob hidden">
   <div id="ob0" class="ob-step active">
-    <div class="lo-intro" role="img" aria-label="Lift 2.4"><svg class="wordmark" aria-hidden="true" viewBox="0 0 138 40" fill="#f7fbff">
+    <div class="lo-intro" role="img" aria-label="Lift 2.5"><svg class="wordmark" aria-hidden="true" viewBox="0 0 138 40" fill="#f7fbff">
 <path fill="#45f1da" d="M15 2h10L13 20h10L0 39l7-15H0zM30 2h6l-8 10h-6z"/>
 <path d="M39 3h12l-7 25h17l-3 9H29zm30 0h12L71 37H59zm16 0h27l-3 9H94l-1 4h13l-2.5 8H91l-4 13H75zm29 0h24l-3 9h-8l-7 25h-12l7-25h-4z"/>
-</svg><small>2.4</small></div>
+</svg><small>2.5</small></div>
     <div class="ob-sub">Dein kostenloser Workout Tracker. Kein Abo. Keine Werbung.</div>
     <button class="btn bp bf" onclick="obGo(1)">Los geht's</button>
     <button class="btn bs bf" style="margin-top:10px" onclick="obSkip()">Überspringen</button>
@@ -5153,7 +5154,7 @@ function rChallenge(){
  var t=chToday(),lv=chLvl(ch.xp),q=ch.q,c=chWeekCounts();
  var dn=q.items.filter(function(i){return i.done&&!i.rep;}).length,cur=chCurItem(),dc=chDayCount(t);
  var pct=Math.round(lv.cur/lv.need*100);
- var h='<div class="ch-wrap" data-version="2.4">';
+ var h='<div class="ch-wrap" data-version="2.5">';
  // Gegner und Tagesfortschritt stammen aus dem aktiven Run.
  h+=liftHeader(t);
 
